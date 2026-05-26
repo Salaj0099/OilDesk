@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">AppDevelopment</string>
+    <string name="title_activity_main2">MainActivity2</string>
+    <string name="title_activity_login_activity.kt">LoginActivity.kt</string>
+    <string name="title_activity_login">LoginActivity</string>
+    <string name="title_activity_registration">RegistrationActivity</string>
+    <string name="title_activity_loginactivity.kt">Loginactivity.kt</string>
+    <string name="title_activity_dashboard">DashboardActivity</string>
+    <string name="title_activity_main">MainActivity</string>
+    <string name="title_activity_forgot_password">ForgotPasswordActivity</string>
+    <string name="title_activity_colors">Colors</string>
+    <string name="title_activity_view_model">ViewModel</string>
+</resources>

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "634791140784",
+    "firebase_url": "https://oildesk-23888-default-rtdb.firebaseio.com",
+    "project_id": "oildesk-23888",
+    "storage_bucket": "oildesk-23888.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:634791140784:android:fed8494b7804d975444a75",
+        "android_client_info": {
+          "package_name": "com.example.appdevelopment"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNU25-4H70QHTGzWg-BVoM8M3oH-mMqXw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
