@@ -1,5 +1,6 @@
 package com.example.appdevelopment
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -51,8 +52,7 @@ fun RegistrationBody() {
     var password   by remember { mutableStateOf("") }
     var visibility by remember { mutableStateOf(false) }
 
-    val context  = LocalContext.current
-    val activity = context as android.app.Activity
+    val context = LocalContext.current
 
     Column(
         modifier = Modifier
@@ -219,6 +219,14 @@ fun RegistrationBody() {
                             Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
                             return@Button
                         }
+                        if (!email.contains("@")) {
+                            Toast.makeText(context, "Please enter a valid email address", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        if (password.length < 6) {
+                            Toast.makeText(context, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
                         userViewModel.register(email, password) { success, msg, userId ->
                             if (success) {
                                 val userModel = UserModel(
@@ -229,8 +237,16 @@ fun RegistrationBody() {
                                     contact = contact
                                 )
                                 userViewModel.addUser(userId, userModel) { addSuccess, addMsg ->
-                                    Toast.makeText(context, addMsg, Toast.LENGTH_LONG).show()
-                                    if (addSuccess) activity.finish()
+                                    if (addSuccess) {
+                                        // do not keep the user logged in after sign up
+                                        userViewModel.logout { _, _ -> }
+                                        Toast.makeText(context, "Account created successfully. Please log in.", Toast.LENGTH_LONG).show()
+                                        val intent = Intent(context, LoginActivity::class.java)
+                                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                        context.startActivity(intent)
+                                    } else {
+                                        Toast.makeText(context, addMsg, Toast.LENGTH_LONG).show()
+                                    }
                                 }
                             } else {
                                 Toast.makeText(context, msg, Toast.LENGTH_LONG).show()

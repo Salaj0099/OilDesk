@@ -2,6 +2,9 @@ package com.example.appdevelopment.repo
 
 import com.example.appdevelopment.model.UserModel
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
@@ -24,6 +27,10 @@ class UserRepoImpl : UserRepo {
             .addOnCompleteListener {
                 if (it.isSuccessful) {
                     callback(true, "Login successful")
+                } else if (it.exception is FirebaseAuthInvalidCredentialsException ||
+                    it.exception is FirebaseAuthInvalidUserException
+                ) {
+                    callback(false, "Invalid email or password. Please try again or sign up first.")
                 } else {
                     callback(false, "${it.exception?.message}")
                 }
@@ -106,6 +113,8 @@ class UserRepoImpl : UserRepo {
             .addOnCompleteListener {
                 if (it.isSuccessful) {
                     callback(true, "Registered successfully", "${auth.currentUser?.uid}")
+                } else if (it.exception is FirebaseAuthUserCollisionException) {
+                    callback(false, "This email is already registered. Please log in instead.", "")
                 } else {
                     callback(false, "${it.exception?.message}", "")
                 }
