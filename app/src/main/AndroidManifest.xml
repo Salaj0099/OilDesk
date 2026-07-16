@@ -11,11 +11,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppDevelopment">
-        <activity
-            android:name=".ViewModel"
-            android:exported="false"
-            android:label="@string/title_activity_view_model"
-            android:theme="@style/Theme.AppDevelopment" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -23,7 +19,6 @@
             android:theme="@style/Theme.AppDevelopment">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
@@ -47,6 +42,42 @@
             android:exported="false"
             android:label="@string/title_activity_dashboard"
             android:theme="@style/Theme.AppDevelopment" />
+        <activity
+            android:name=".View.AddProductActivity"
+            android:exported="false"
+            android:label="Add Product"
+            android:theme="@style/Theme.AppDevelopment" />
+        <activity
+            android:name=".View.CustomersActivity"
+            android:exported="false"
+            android:label="Customers"
+            android:theme="@style/Theme.AppDevelopment" />
+        <activity
+            android:name=".View.SuppliersActivity"
+            android:exported="false"
+            android:label="Suppliers"
+            android:theme="@style/Theme.AppDevelopment" />
+        <activity
+            android:name=".View.PurchasesActivity"
+            android:exported="false"
+            android:label="Purchases"
+            android:theme="@style/Theme.AppDevelopment" />
+        <activity
+            android:name=".View.AddPurchaseActivity"
+            android:exported="false"
+            android:label="Add Purchase"
+            android:theme="@style/Theme.AppDevelopment" />
+        <activity
+            android:name=".View.SalesActivity"
+            android:exported="false"
+            android:label="Sales"
+            android:theme="@style/Theme.AppDevelopment" />
+        <activity
+            android:name=".View.AddSaleActivity"
+            android:exported="false"
+            android:label="Add Sale"
+            android:theme="@style/Theme.AppDevelopment" />
+
     </application>
 
 </manifest>

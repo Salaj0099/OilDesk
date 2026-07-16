@@ -11,3 +11,5 @@ val SubText       = Color(0xFF8A8FAD)
 val TextWhite     = Color(0xFFEEF0FF)
 val InputBg       = Color(0xFF13151F)
 val GreenColor    = Color(0xFF2ECC71)
+
+val Blue  = Color(0xFF03A9F4)

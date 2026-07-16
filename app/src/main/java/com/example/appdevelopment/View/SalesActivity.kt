@@ -1,0 +1,267 @@
+package com.example.appdevelopment.View
+
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.appdevelopment.model.SaleModel
+import com.example.appdevelopment.repo.SaleRepoImpl
+import com.example.appdevelopment.viewmodel.SaleViewModel
+
+class SalesActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            SalesScreen()
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SalesScreen() {
+    val context = LocalContext.current
+    val viewModel = remember { SaleViewModel(SaleRepoImpl()) }
+    val sales by viewModel.allSales.observeAsState(emptyList())
+
+    var saleToDelete by remember { mutableStateOf<SaleModel?>(null) }
+    var saleToEdit by remember { mutableStateOf<SaleModel?>(null) }
+
+    var editCustomer by remember { mutableStateOf("") }
+    var editQuantity by remember { mutableStateOf("") }
+    var editPrice by remember { mutableStateOf("") }
+    var isUpdating by remember { mutableStateOf(false) }
+
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    LaunchedEffect(Unit) {
+        viewModel.getAllSale()
+    }
+
+    LaunchedEffect(saleToEdit) {
+        saleToEdit?.let {
+            editCustomer = it.customerName
+            editQuantity = it.quantity.toString()
+            editPrice = it.price.toString()
+        }
+    }
+
+    // Delete confirmation dialog
+    saleToDelete?.let { sale ->
+        AlertDialog(
+            onDismissRequest = { saleToDelete = null },
+            title = { Text("Delete Sale") },
+            text = { Text("Delete this sale of ${sale.productName}? The stock will increase by ${sale.quantity}.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.deleteSale(sale.id) { success, message ->
+                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                    }
+                    saleToDelete = null
+                }) {
+                    Text("Delete", color = Color.Red)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { saleToDelete = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // Edit bottom sheet
+    if (saleToEdit != null) {
+        ModalBottomSheet(
+            onDismissRequest = { saleToEdit = null },
+            sheetState = sheetState
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 32.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = "Edit Sale (${saleToEdit!!.productName})",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+
+                OutlinedTextField(
+                    value = editCustomer,
+                    onValueChange = { editCustomer = it },
+                    label = { Text("Customer Name") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                OutlinedTextField(
+                    value = editQuantity,
+                    onValueChange = { editQuantity = it },
+                    label = { Text("Quantity") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+                )
+
+                OutlinedTextField(
+                    value = editPrice,
+                    onValueChange = { editPrice = it },
+                    label = { Text("Price per Unit") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Button(
+                    onClick = {
+                        when {
+                            editCustomer.isBlank() -> Toast.makeText(context, "Enter customer name", Toast.LENGTH_SHORT).show()
+                            editQuantity.toIntOrNull() == null || editQuantity.toInt() <= 0 -> Toast.makeText(context, "Enter a valid quantity", Toast.LENGTH_SHORT).show()
+                            editPrice.toDoubleOrNull() == null -> Toast.makeText(context, "Enter a valid price", Toast.LENGTH_SHORT).show()
+                            else -> {
+                                isUpdating = true
+                                val updated = SaleModel(
+                                    id = saleToEdit!!.id,
+                                    productId = saleToEdit!!.productId,
+                                    productName = saleToEdit!!.productName,
+                                    customerName = editCustomer.trim(),
+                                    quantity = editQuantity.toInt(),
+                                    price = editPrice.toDouble(),
+                                    date = saleToEdit!!.date
+                                )
+                                viewModel.updateSale(updated.id, updated) { success, message ->
+                                    isUpdating = false
+                                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                    if (success) saleToEdit = null
+                                }
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isUpdating
+                ) {
+                    Text("Update Sale")
+                }
+            }
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(title = { Text("Sales") })
+        },
+        floatingActionButton = {
+            FloatingActionButton(onClick = {
+                context.startActivity(Intent(context, AddSaleActivity::class.java))
+            }) {
+                Text("Add", fontSize = 14.sp)
+            }
+        }
+    ) { paddingValues ->
+        when {
+            sales == null -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+            }
+            sales!!.isEmpty() -> {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("No sales yet. Tap Add to record one.")
+                }
+            }
+            else -> {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    contentPadding = PaddingValues(vertical = 12.dp)
+                ) {
+                    items(sales!!) { sale ->
+                        Card(
+                            modifier = Modifier.fillMaxWidth(),
+                            elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp)
+                            ) {
+                                Text(
+                                    text = sale.productName,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 16.sp
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Customer: ${sale.customerName}",
+                                    fontSize = 14.sp
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Qty: ${sale.quantity}  |  Total: ${sale.quantity * sale.price}",
+                                    fontSize = 14.sp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Date: ${sale.date}",
+                                    fontSize = 13.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End
+                                ) {
+                                    TextButton(onClick = { saleToEdit = sale }) {
+                                        Text("Edit", color = MaterialTheme.colorScheme.primary)
+                                    }
+                                    TextButton(onClick = { saleToDelete = sale }) {
+                                        Text("Delete", color = Color.Red)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
