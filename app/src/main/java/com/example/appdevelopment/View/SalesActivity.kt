@@ -24,13 +24,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.appdevelopment.LoginActivity
 import com.example.appdevelopment.model.SaleModel
 import com.example.appdevelopment.repo.SaleRepoImpl
 import com.example.appdevelopment.viewmodel.SaleViewModel
+import com.google.firebase.auth.FirebaseAuth
 
 class SalesActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (FirebaseAuth.getInstance().currentUser == null) {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
         enableEdgeToEdge()
         setContent {
             SalesScreen()
@@ -195,7 +202,8 @@ fun SalesScreen() {
                     IconButton(onClick = { activity.finish() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                }
+                },
+                actions = { LogoutButton() }
             )
         },
         floatingActionButton = {

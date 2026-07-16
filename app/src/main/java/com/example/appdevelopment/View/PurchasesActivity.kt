@@ -24,13 +24,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.appdevelopment.LoginActivity
 import com.example.appdevelopment.model.PurchaseModel
 import com.example.appdevelopment.repo.PurchaseRepoImpl
 import com.example.appdevelopment.viewmodel.PurchaseViewModel
+import com.google.firebase.auth.FirebaseAuth
 
 class PurchasesActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (FirebaseAuth.getInstance().currentUser == null) {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
         enableEdgeToEdge()
         setContent {
             PurchasesScreen()
@@ -183,7 +190,8 @@ fun PurchasesScreen() {
                     IconButton(onClick = { activity.finish() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                }
+                },
+                actions = { LogoutButton() }
             )
         },
         floatingActionButton = {

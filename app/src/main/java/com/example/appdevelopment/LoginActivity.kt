@@ -35,6 +35,9 @@ class LoginActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (intent.getBooleanExtra("loggedOut", false)) {
+            Toast.makeText(this, "You have been logged out successfully.", Toast.LENGTH_SHORT).show()
+        }
         setContent {
             LoginBody()
         }

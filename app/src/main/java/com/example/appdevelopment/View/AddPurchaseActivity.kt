@@ -1,6 +1,7 @@
 package com.example.appdevelopment.View
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -17,12 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.appdevelopment.LoginActivity
 import com.example.appdevelopment.model.ProductModel
 import com.example.appdevelopment.model.PurchaseModel
 import com.example.appdevelopment.repo.ProductRepoImpl
 import com.example.appdevelopment.repo.PurchaseRepoImpl
 import com.example.appdevelopment.viewmodel.ProductViewModel
 import com.example.appdevelopment.viewmodel.PurchaseViewModel
+import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -30,6 +33,11 @@ import java.util.Locale
 class AddPurchaseActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (FirebaseAuth.getInstance().currentUser == null) {
+            startActivity(Intent(this, LoginActivity::class.java))
+            finish()
+            return
+        }
         enableEdgeToEdge()
         setContent {
             AddPurchaseScreen(onSuccess = { finish() })
@@ -66,7 +74,8 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
                     IconButton(onClick = { activity.finish() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
-                }
+                },
+                actions = { LogoutButton() }
             )
         }
     ) { paddingValues ->
