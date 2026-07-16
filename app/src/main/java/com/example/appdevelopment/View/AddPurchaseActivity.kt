@@ -1,5 +1,6 @@
 package com.example.appdevelopment.View
 
+import android.app.Activity
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -7,6 +8,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -38,15 +41,17 @@ class AddPurchaseActivity : ComponentActivity() {
 @Composable
 fun AddPurchaseScreen(onSuccess: () -> Unit) {
     val context = LocalContext.current
+    val activity = context as Activity
     val viewModel = remember { PurchaseViewModel(PurchaseRepoImpl()) }
     val productViewModel = remember { ProductViewModel(ProductRepoImpl()) }
     val products by productViewModel.allProducts.observeAsState(emptyList())
 
     var selectedProduct by remember { mutableStateOf<ProductModel?>(null) }
     var expanded by remember { mutableStateOf(false) }
-    var supplierName by remember { mutableStateOf("") }
+    // the store only buys from Nepal Oil Corporation
+    val supplierName = "Nepal Oil Corporation (NOC)"
     var quantity by remember { mutableStateOf("") }
-    var price by remember { mutableStateOf("") }
+    var billNo by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -55,7 +60,14 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Add Purchase") })
+            TopAppBar(
+                title = { Text("Add Purchase") },
+                navigationIcon = {
+                    IconButton(onClick = { activity.finish() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
         }
     ) { paddingValues ->
         Column(
@@ -88,7 +100,6 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
                             text = { Text("${product.name} (Stock: ${product.quantity})") },
                             onClick = {
                                 selectedProduct = product
-                                if (price.isBlank()) price = product.price.toString()
                                 expanded = false
                             }
                         )
@@ -98,8 +109,17 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
 
             OutlinedTextField(
                 value = supplierName,
-                onValueChange = { supplierName = it },
-                label = { Text("Supplier Name") },
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Supplier") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true
+            )
+
+            OutlinedTextField(
+                value = billNo,
+                onValueChange = { billNo = it },
+                label = { Text("Bill / Invoice No (optional)") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
             )
@@ -113,14 +133,13 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
 
-            OutlinedTextField(
-                value = price,
-                onValueChange = { price = it },
-                label = { Text("Price per Unit") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-            )
+            selectedProduct?.let { product ->
+                Text(
+                    text = if (product.price > 0) "Rate: ${product.price} per unit (from Rates page)"
+                    else "Rate not set yet. Please set it on the Rates page first.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -128,18 +147,18 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
                 onClick = {
                     when {
                         selectedProduct == null -> Toast.makeText(context, "Select a product", Toast.LENGTH_SHORT).show()
-                        supplierName.isBlank() -> Toast.makeText(context, "Enter supplier name", Toast.LENGTH_SHORT).show()
+                        selectedProduct!!.price <= 0 -> Toast.makeText(context, "Set the rate for ${selectedProduct!!.name} first", Toast.LENGTH_SHORT).show()
                         quantity.toIntOrNull() == null || quantity.toInt() <= 0 -> Toast.makeText(context, "Enter a valid quantity", Toast.LENGTH_SHORT).show()
-                        price.toDoubleOrNull() == null -> Toast.makeText(context, "Enter a valid price", Toast.LENGTH_SHORT).show()
                         else -> {
                             isLoading = true
                             val date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
                             val purchase = PurchaseModel(
                                 productId = selectedProduct!!.id,
                                 productName = selectedProduct!!.name,
-                                supplierName = supplierName.trim(),
+                                supplierName = supplierName,
                                 quantity = quantity.toInt(),
-                                price = price.toDouble(),
+                                price = selectedProduct!!.price,
+                                billNo = billNo.trim(),
                                 date = date
                             )
                             viewModel.addPurchase(purchase) { success, message ->

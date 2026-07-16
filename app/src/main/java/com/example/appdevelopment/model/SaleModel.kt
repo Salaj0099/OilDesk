@@ -7,6 +7,7 @@ data class SaleModel(
     var customerName : String = "",
     var quantity : Int = 0,
     var price : Double = 0.0,
+    var paymentStatus : String = "Paid",
     var date : String = "",
 ){
     fun toMap() : Map<String,Any?>{
@@ -16,6 +17,7 @@ data class SaleModel(
             "customerName" to customerName,
             "quantity" to quantity,
             "price" to price,
+            "paymentStatus" to paymentStatus,
             "date" to date,
         )
     }

@@ -1,5 +1,6 @@
 package com.example.appdevelopment.View
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -39,15 +42,15 @@ class PurchasesActivity : ComponentActivity() {
 @Composable
 fun PurchasesScreen() {
     val context = LocalContext.current
+    val activity = context as Activity
     val viewModel = remember { PurchaseViewModel(PurchaseRepoImpl()) }
     val purchases by viewModel.allPurchases.observeAsState(emptyList())
 
     var purchaseToDelete by remember { mutableStateOf<PurchaseModel?>(null) }
     var purchaseToEdit by remember { mutableStateOf<PurchaseModel?>(null) }
 
-    var editSupplier by remember { mutableStateOf("") }
     var editQuantity by remember { mutableStateOf("") }
-    var editPrice by remember { mutableStateOf("") }
+    var editBillNo by remember { mutableStateOf("") }
     var isUpdating by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -58,9 +61,8 @@ fun PurchasesScreen() {
 
     LaunchedEffect(purchaseToEdit) {
         purchaseToEdit?.let {
-            editSupplier = it.supplierName
             editQuantity = it.quantity.toString()
-            editPrice = it.price.toString()
+            editBillNo = it.billNo
         }
     }
 
@@ -108,10 +110,16 @@ fun PurchasesScreen() {
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
 
+                Text(
+                    text = "Supplier: ${purchaseToEdit!!.supplierName}",
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
                 OutlinedTextField(
-                    value = editSupplier,
-                    onValueChange = { editSupplier = it },
-                    label = { Text("Supplier Name") },
+                    value = editBillNo,
+                    onValueChange = { editBillNo = it },
+                    label = { Text("Bill / Invoice No (optional)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true
                 )
@@ -125,13 +133,10 @@ fun PurchasesScreen() {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
 
-                OutlinedTextField(
-                    value = editPrice,
-                    onValueChange = { editPrice = it },
-                    label = { Text("Price per Unit") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                Text(
+                    text = "Rate: ${purchaseToEdit!!.price} (rate from when this purchase was created)",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -139,18 +144,17 @@ fun PurchasesScreen() {
                 Button(
                     onClick = {
                         when {
-                            editSupplier.isBlank() -> Toast.makeText(context, "Enter supplier name", Toast.LENGTH_SHORT).show()
                             editQuantity.toIntOrNull() == null || editQuantity.toInt() <= 0 -> Toast.makeText(context, "Enter a valid quantity", Toast.LENGTH_SHORT).show()
-                            editPrice.toDoubleOrNull() == null -> Toast.makeText(context, "Enter a valid price", Toast.LENGTH_SHORT).show()
                             else -> {
                                 isUpdating = true
                                 val updated = PurchaseModel(
                                     id = purchaseToEdit!!.id,
                                     productId = purchaseToEdit!!.productId,
                                     productName = purchaseToEdit!!.productName,
-                                    supplierName = editSupplier.trim(),
+                                    supplierName = purchaseToEdit!!.supplierName,
                                     quantity = editQuantity.toInt(),
-                                    price = editPrice.toDouble(),
+                                    price = purchaseToEdit!!.price,
+                                    billNo = editBillNo.trim(),
                                     date = purchaseToEdit!!.date
                                 )
                                 viewModel.updatePurchase(updated.id, updated) { success, message ->
@@ -173,7 +177,14 @@ fun PurchasesScreen() {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(title = { Text("Purchases") })
+            TopAppBar(
+                title = { Text("Purchases") },
+                navigationIcon = {
+                    IconButton(onClick = { activity.finish() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
@@ -235,10 +246,17 @@ fun PurchasesScreen() {
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Qty: ${purchase.quantity}  |  Total: ${purchase.quantity * purchase.price}",
+                                    text = "Qty: ${purchase.quantity}  |  Rate: ${purchase.price}  |  Total: ${purchase.quantity * purchase.price}",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary
                                 )
+                                if (purchase.billNo.isNotBlank()) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Bill No: ${purchase.billNo}",
+                                        fontSize = 13.sp
+                                    )
+                                }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = "Date: ${purchase.date}",

@@ -8,4 +8,6 @@ interface ProductRepo {
     fun deleteProduct(id: String, callback: (Boolean, String) -> Unit)
     fun getAllProduct(callback: (Boolean, String, List<ProductModel>?) -> Unit)
     fun getProductByID(id: String, callback: (Boolean, String, ProductModel?) -> Unit)
+    fun setupDefaultProducts()
+    fun updateRate(id: String, rate: Double, callback: (Boolean, String) -> Unit)
 }

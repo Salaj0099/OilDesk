@@ -1,5 +1,7 @@
 package com.example.appdevelopment.View
 
+import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -8,6 +10,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -36,6 +40,7 @@ class CustomersActivity : ComponentActivity() {
 @Composable
 fun CustomersScreen() {
     val context = LocalContext.current
+    val activity = context as Activity
     val viewModel = remember { CustomerViewModel(CustomerRepoImpl()) }
     val customers by viewModel.allCustomers.observeAsState(emptyList())
 
@@ -165,7 +170,14 @@ fun CustomersScreen() {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(title = { Text("Customers") })
+            TopAppBar(
+                title = { Text("Customers") },
+                navigationIcon = {
+                    IconButton(onClick = { activity.finish() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
@@ -242,6 +254,13 @@ fun CustomersScreen() {
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.End
                                 ) {
+                                    TextButton(onClick = {
+                                        val intent = Intent(context, CustomerHistoryActivity::class.java)
+                                        intent.putExtra("customerName", customer.name)
+                                        context.startActivity(intent)
+                                    }) {
+                                        Text("History", color = MaterialTheme.colorScheme.primary)
+                                    }
                                     TextButton(onClick = {
                                         customerToEdit = customer
                                         name = customer.name

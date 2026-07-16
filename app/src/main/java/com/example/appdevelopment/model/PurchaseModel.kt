@@ -7,6 +7,7 @@ data class PurchaseModel(
     var supplierName : String = "",
     var quantity : Int = 0,
     var price : Double = 0.0,
+    var billNo : String = "",
     var date : String = "",
 ){
     fun toMap() : Map<String,Any?>{
@@ -16,6 +17,7 @@ data class PurchaseModel(
             "supplierName" to supplierName,
             "quantity" to quantity,
             "price" to price,
+            "billNo" to billNo,
             "date" to date,
         )
     }

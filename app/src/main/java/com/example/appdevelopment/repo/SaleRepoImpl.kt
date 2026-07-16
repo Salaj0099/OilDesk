@@ -1,5 +1,6 @@
 package com.example.appdevelopment.repo
 
+import com.example.appdevelopment.model.CustomerModel
 import com.example.appdevelopment.model.ProductModel
 import com.example.appdevelopment.model.SaleModel
 import com.google.firebase.database.DataSnapshot
@@ -11,6 +12,25 @@ class SaleRepoImpl : SaleRepo {
     private val database = FirebaseDatabase.getInstance()
     private val ref = database.getReference("sales")
     private val productRef = database.getReference("products")
+    private val customerRef = database.getReference("customers")
+
+    // creates a customer record for this name if one does not exist already
+    private fun addCustomerIfNew(name: String) {
+        customerRef.addListenerForSingleValueEvent(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                for (child in snapshot.children) {
+                    val customer = child.getValue(CustomerModel::class.java)
+                    if (customer != null && customer.name.trim().equals(name.trim(), ignoreCase = true)) {
+                        return
+                    }
+                }
+                val id = customerRef.push().key.toString()
+                customerRef.child(id).setValue(CustomerModel(id = id, name = name.trim()))
+            }
+
+            override fun onCancelled(error: DatabaseError) {}
+        })
+    }
 
     // reads the product once so we can adjust its stock
     private fun getProduct(productId: String, callback: (ProductModel?) -> Unit) {
@@ -48,6 +68,7 @@ class SaleRepoImpl : SaleRepo {
             ref.child(id).setValue(model).addOnCompleteListener {
                 if (it.isSuccessful) {
                     setStock(model.productId, product.quantity - model.quantity)
+                    addCustomerIfNew(model.customerName)
                     callback(true, "Sale added, stock decreased")
                 } else {
                     callback(false, "${it.exception?.message}")
@@ -81,6 +102,7 @@ class SaleRepoImpl : SaleRepo {
                     ref.child(id).updateChildren(model.toMap()).addOnCompleteListener {
                         if (it.isSuccessful) {
                             setStock(model.productId, newStock)
+                            addCustomerIfNew(model.customerName)
                             callback(true, "Sale updated successfully")
                         } else {
                             callback(false, "${it.exception?.message}")

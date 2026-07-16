@@ -73,6 +73,40 @@ class ProductRepoImpl : ProductRepo {
         })
     }
 
+    // the app only sells these three products, create them if missing
+    override fun setupDefaultProducts() {
+        val defaults = listOf(
+            ProductModel(id = "petrol", name = "Petrol", description = "Petrol fuel"),
+            ProductModel(id = "diesel", name = "Diesel", description = "Diesel fuel"),
+            ProductModel(id = "kerosene", name = "Kerosene", description = "Kerosene oil"),
+        )
+        for (product in defaults) {
+            ref.child(product.id).addListenerForSingleValueEvent(object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    if (!snapshot.exists()) {
+                        ref.child(product.id).setValue(product)
+                    }
+                }
+
+                override fun onCancelled(error: DatabaseError) {}
+            })
+        }
+    }
+
+    override fun updateRate(
+        id: String,
+        rate: Double,
+        callback: (Boolean, String) -> Unit
+    ) {
+        ref.child(id).child("price").setValue(rate).addOnCompleteListener {
+            if (it.isSuccessful) {
+                callback(true, "Rate updated successfully")
+            } else {
+                callback(false, "${it.exception?.message}")
+            }
+        }
+    }
+
     override fun getProductByID(
         id: String,
         callback: (Boolean, String, ProductModel?) -> Unit

@@ -1,5 +1,6 @@
 package com.example.appdevelopment.View
 
+import android.app.Activity
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -7,9 +8,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,6 +42,7 @@ class AddSaleActivity : ComponentActivity() {
 @Composable
 fun AddSaleScreen(onSuccess: () -> Unit) {
     val context = LocalContext.current
+    val activity = context as Activity
     val viewModel = remember { SaleViewModel(SaleRepoImpl()) }
     val productViewModel = remember { ProductViewModel(ProductRepoImpl()) }
     val products by productViewModel.allProducts.observeAsState(emptyList())
@@ -46,7 +51,7 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
     var expanded by remember { mutableStateOf(false) }
     var customerName by remember { mutableStateOf("") }
     var quantity by remember { mutableStateOf("") }
-    var price by remember { mutableStateOf("") }
+    var paymentStatus by remember { mutableStateOf("Paid") }
     var isLoading by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -55,7 +60,14 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("Add Sale") })
+            TopAppBar(
+                title = { Text("Add Sale") },
+                navigationIcon = {
+                    IconButton(onClick = { activity.finish() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
         }
     ) { paddingValues ->
         Column(
@@ -88,7 +100,6 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
                             text = { Text("${product.name} (Stock: ${product.quantity})") },
                             onClick = {
                                 selectedProduct = product
-                                if (price.isBlank()) price = product.price.toString()
                                 expanded = false
                             }
                         )
@@ -113,14 +124,28 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
 
-            OutlinedTextField(
-                value = price,
-                onValueChange = { price = it },
-                label = { Text("Price per Unit") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-            )
+            selectedProduct?.let { product ->
+                Text(
+                    text = if (product.price > 0) "Rate: ${product.price} per unit (from Rates page)"
+                    else "Rate not set yet. Please set it on the Rates page first.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Text("Payment Status")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(
+                    selected = paymentStatus == "Paid",
+                    onClick = { paymentStatus = "Paid" }
+                )
+                Text("Paid")
+                Spacer(modifier = Modifier.width(16.dp))
+                RadioButton(
+                    selected = paymentStatus == "Credit",
+                    onClick = { paymentStatus = "Credit" }
+                )
+                Text("Credit")
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -128,10 +153,10 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
                 onClick = {
                     when {
                         selectedProduct == null -> Toast.makeText(context, "Select a product", Toast.LENGTH_SHORT).show()
+                        selectedProduct!!.price <= 0 -> Toast.makeText(context, "Set the rate for ${selectedProduct!!.name} first", Toast.LENGTH_SHORT).show()
                         customerName.isBlank() -> Toast.makeText(context, "Enter customer name", Toast.LENGTH_SHORT).show()
                         quantity.toIntOrNull() == null || quantity.toInt() <= 0 -> Toast.makeText(context, "Enter a valid quantity", Toast.LENGTH_SHORT).show()
                         quantity.toInt() > selectedProduct!!.quantity -> Toast.makeText(context, "Only ${selectedProduct!!.quantity} in stock", Toast.LENGTH_SHORT).show()
-                        price.toDoubleOrNull() == null -> Toast.makeText(context, "Enter a valid price", Toast.LENGTH_SHORT).show()
                         else -> {
                             isLoading = true
                             val date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
@@ -140,7 +165,8 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
                                 productName = selectedProduct!!.name,
                                 customerName = customerName.trim(),
                                 quantity = quantity.toInt(),
-                                price = price.toDouble(),
+                                price = selectedProduct!!.price,
+                                paymentStatus = paymentStatus,
                                 date = date
                             )
                             viewModel.addSale(sale) { success, message ->

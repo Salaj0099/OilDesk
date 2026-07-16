@@ -43,9 +43,14 @@
             android:label="@string/title_activity_dashboard"
             android:theme="@style/Theme.AppDevelopment" />
         <activity
-            android:name=".View.AddProductActivity"
+            android:name=".View.StockActivity"
             android:exported="false"
-            android:label="Add Product"
+            android:label="Stock"
+            android:theme="@style/Theme.AppDevelopment" />
+        <activity
+            android:name=".View.RatesActivity"
+            android:exported="false"
+            android:label="Rates"
             android:theme="@style/Theme.AppDevelopment" />
         <activity
             android:name=".View.CustomersActivity"
@@ -53,9 +58,9 @@
             android:label="Customers"
             android:theme="@style/Theme.AppDevelopment" />
         <activity
-            android:name=".View.SuppliersActivity"
+            android:name=".View.CustomerHistoryActivity"
             android:exported="false"
-            android:label="Suppliers"
+            android:label="Customer History"
             android:theme="@style/Theme.AppDevelopment" />
         <activity
             android:name=".View.PurchasesActivity"

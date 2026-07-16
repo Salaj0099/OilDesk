@@ -1,5 +1,6 @@
 package com.example.appdevelopment.View
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -10,6 +11,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -39,6 +42,7 @@ class SalesActivity : ComponentActivity() {
 @Composable
 fun SalesScreen() {
     val context = LocalContext.current
+    val activity = context as Activity
     val viewModel = remember { SaleViewModel(SaleRepoImpl()) }
     val sales by viewModel.allSales.observeAsState(emptyList())
 
@@ -47,7 +51,7 @@ fun SalesScreen() {
 
     var editCustomer by remember { mutableStateOf("") }
     var editQuantity by remember { mutableStateOf("") }
-    var editPrice by remember { mutableStateOf("") }
+    var editStatus by remember { mutableStateOf("Paid") }
     var isUpdating by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -60,7 +64,7 @@ fun SalesScreen() {
         saleToEdit?.let {
             editCustomer = it.customerName
             editQuantity = it.quantity.toString()
-            editPrice = it.price.toString()
+            editStatus = it.paymentStatus
         }
     }
 
@@ -125,14 +129,26 @@ fun SalesScreen() {
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
 
-                OutlinedTextField(
-                    value = editPrice,
-                    onValueChange = { editPrice = it },
-                    label = { Text("Price per Unit") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal)
+                Text(
+                    text = "Rate: ${saleToEdit!!.price} (rate from when this sale was created)",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                Text("Payment Status")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = editStatus == "Paid",
+                        onClick = { editStatus = "Paid" }
+                    )
+                    Text("Paid")
+                    Spacer(modifier = Modifier.width(16.dp))
+                    RadioButton(
+                        selected = editStatus == "Credit",
+                        onClick = { editStatus = "Credit" }
+                    )
+                    Text("Credit")
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -141,7 +157,6 @@ fun SalesScreen() {
                         when {
                             editCustomer.isBlank() -> Toast.makeText(context, "Enter customer name", Toast.LENGTH_SHORT).show()
                             editQuantity.toIntOrNull() == null || editQuantity.toInt() <= 0 -> Toast.makeText(context, "Enter a valid quantity", Toast.LENGTH_SHORT).show()
-                            editPrice.toDoubleOrNull() == null -> Toast.makeText(context, "Enter a valid price", Toast.LENGTH_SHORT).show()
                             else -> {
                                 isUpdating = true
                                 val updated = SaleModel(
@@ -150,7 +165,8 @@ fun SalesScreen() {
                                     productName = saleToEdit!!.productName,
                                     customerName = editCustomer.trim(),
                                     quantity = editQuantity.toInt(),
-                                    price = editPrice.toDouble(),
+                                    price = saleToEdit!!.price,
+                                    paymentStatus = editStatus,
                                     date = saleToEdit!!.date
                                 )
                                 viewModel.updateSale(updated.id, updated) { success, message ->
@@ -173,7 +189,14 @@ fun SalesScreen() {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            TopAppBar(title = { Text("Sales") })
+            TopAppBar(
+                title = { Text("Sales") },
+                navigationIcon = {
+                    IconButton(onClick = { activity.finish() }) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                }
+            )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
@@ -235,9 +258,15 @@ fun SalesScreen() {
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Qty: ${sale.quantity}  |  Total: ${sale.quantity * sale.price}",
+                                    text = "Qty: ${sale.quantity}  |  Rate: ${sale.price}  |  Total: ${sale.quantity * sale.price}",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = "Status: ${sale.paymentStatus}",
+                                    fontSize = 13.sp,
+                                    color = if (sale.paymentStatus == "Credit") Color.Red else MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
