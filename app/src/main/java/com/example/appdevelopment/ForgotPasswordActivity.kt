@@ -112,7 +112,7 @@ fun ForgotPasswordBody() {
                 )
 
                 Text(
-                    text = "We'll send a password reset link to your email.",
+                    text = "We'll send a password reset link to your email. Open it and set your new password there.",
                     style = TextStyle(color = SubText, fontSize = 13.sp),
                     modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
                 )
