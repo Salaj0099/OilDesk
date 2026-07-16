@@ -1,7 +1,6 @@
 package com.example.appdevelopment
 
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -28,6 +27,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.appdevelopment.repo.UserRepoImpl
+import com.example.appdevelopment.viewmodel.UserViewModel
+import com.example.appdevelopment.ui.theme.*
 
 class LoginActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,6 +43,8 @@ class LoginActivity : ComponentActivity() {
 
 @Composable
 fun LoginBody() {
+
+    val userViewModel = remember { UserViewModel(UserRepoImpl()) }
 
     var email      by remember { mutableStateOf("") }
     var password   by remember { mutableStateOf("") }
@@ -171,9 +175,9 @@ fun LoginBody() {
                         IconButton(onClick = { visibility = !visibility }) {
                             Icon(
                                 painter = if (visibility)
-                                    painterResource(R.drawable.facebook)
+                                    painterResource(R.drawable.baseline_visibility_24)
                                 else
-                                    painterResource(R.drawable.google),
+                                    painterResource(R.drawable.baseline_visibility_off_24),
                                 contentDescription = null,
                                 tint = SubText
                             )
@@ -215,22 +219,18 @@ fun LoginBody() {
 
                 Button(
                     onClick = {
-                        val sharedPreferences = context.getSharedPreferences(
-                            "User", Context.MODE_PRIVATE
-                        )
-                        val emailStorage    = sharedPreferences.getString("email", "")
-                        val passwordStorage = sharedPreferences.getString("password", "")
-
-                        if (email == emailStorage && password == passwordStorage) {
-                            Toast.makeText(context, "Login successful!", Toast.LENGTH_LONG).show()
-                            val editor = sharedPreferences.edit()
-                            editor.putBoolean("isLoggedIn", true)
-                            editor.apply()
-                            val intent = Intent(context, DashboardActivity::class.java)
-                            context.startActivity(intent)
-                            activity.finish()
-                        } else {
-                            Toast.makeText(context, "Invalid email or password", Toast.LENGTH_LONG).show()
+                        if (email.isEmpty() || password.isEmpty()) {
+                            Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        userViewModel.login(email, password) { success, msg ->
+                            if (success) {
+                                val intent = Intent(context, DashboardActivity::class.java)
+                                context.startActivity(intent)
+                                activity.finish()
+                            } else {
+                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                            }
                         }
                     },
                     modifier = Modifier

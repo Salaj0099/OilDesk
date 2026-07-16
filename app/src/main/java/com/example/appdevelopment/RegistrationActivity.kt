@@ -1,15 +1,11 @@
 package com.example.appdevelopment
 
-import android.app.Activity
-import android.content.Context
-import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -28,6 +24,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.appdevelopment.model.UserModel
+import com.example.appdevelopment.repo.UserRepoImpl
+import com.example.appdevelopment.viewmodel.UserViewModel
+import com.example.appdevelopment.ui.theme.*
 
 class RegistrationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,16 +42,17 @@ class RegistrationActivity : ComponentActivity() {
 @Composable
 fun RegistrationBody() {
 
-    var email      by remember { mutableStateOf("") }
-    var password   by remember { mutableStateOf("") }
+    val userViewModel = remember { UserViewModel(UserRepoImpl()) }
+
     var name       by remember { mutableStateOf("") }
+    var email      by remember { mutableStateOf("") }
     var address    by remember { mutableStateOf("") }
-    var storeName  by remember { mutableStateOf("") }
-    var vatNumber  by remember { mutableStateOf("") }
+    var contact    by remember { mutableStateOf("") }
+    var password   by remember { mutableStateOf("") }
     var visibility by remember { mutableStateOf(false) }
 
     val context  = LocalContext.current
-    val activity = context as Activity
+    val activity = context as android.app.Activity
 
     Column(
         modifier = Modifier
@@ -74,7 +75,7 @@ fun RegistrationBody() {
                 ),
             contentAlignment = Alignment.Center
         ) {
-            Text("🏪", fontSize = 32.sp)
+            Text("⛽", fontSize = 32.sp)
         }
 
         Spacer(modifier = Modifier.height(20.dp))
@@ -94,7 +95,11 @@ fun RegistrationBody() {
 
         Text(
             text = "VAT Billing System",
-            style = TextStyle(color = SubText, fontSize = 14.sp, textAlign = TextAlign.Center)
+            style = TextStyle(
+                color = SubText,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center
+            )
         )
 
         Spacer(modifier = Modifier.height(40.dp))
@@ -108,81 +113,76 @@ fun RegistrationBody() {
 
                 Text(
                     text = "Create Account",
-                    style = TextStyle(color = TextWhite, fontWeight = FontWeight.W800, fontSize = 20.sp)
+                    style = TextStyle(
+                        color = TextWhite,
+                        fontWeight = FontWeight.W800,
+                        fontSize = 20.sp
+                    )
                 )
+
                 Text(
-                    text = "Set up your fuel store billing system",
+                    text = "Fill in your details to get started.",
                     style = TextStyle(color = SubText, fontSize = 13.sp),
                     modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
                 )
 
-                Text(text = "STORE NAME", style = TextStyle(color = SubText, fontSize = 11.sp, fontWeight = FontWeight.W600, letterSpacing = 0.8.sp))
+                Text("FULL NAME", style = labelStyle())
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedTextField(
-                    value = storeName,
-                    onValueChange = { storeName = it },
+                    value = name,
+                    onValueChange = { name = it },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("ABC Oil Store", color = SubText, fontSize = 14.sp) },
-                    colors = TextFieldDefaults.colors(
-                        unfocusedIndicatorColor = BorderColor,
-                        unfocusedContainerColor = InputBg,
-                        focusedContainerColor   = InputBg,
-                        focusedIndicatorColor   = OrangeAccent,
-                        unfocusedTextColor      = TextWhite,
-                        focusedTextColor        = TextWhite,
-                        cursorColor             = OrangeAccent
-                    ),
+                    placeholder = { Text("Salaj Chaudhary", color = SubText, fontSize = 14.sp) },
+                    colors = fieldColors(),
                     singleLine = true
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(text = "VAT NUMBER", style = TextStyle(color = SubText, fontSize = 11.sp, fontWeight = FontWeight.W600, letterSpacing = 0.8.sp))
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = vatNumber,
-                    onValueChange = { vatNumber = it },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("e.g. 1122334455", color = SubText, fontSize = 14.sp) },
-                    colors = TextFieldDefaults.colors(
-                        unfocusedIndicatorColor = BorderColor,
-                        unfocusedContainerColor = InputBg,
-                        focusedContainerColor   = InputBg,
-                        focusedIndicatorColor   = OrangeAccent,
-                        unfocusedTextColor      = TextWhite,
-                        focusedTextColor        = TextWhite,
-                        cursorColor             = OrangeAccent
-                    ),
-                    singleLine = true
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(text = "EMAIL", style = TextStyle(color = SubText, fontSize = 11.sp, fontWeight = FontWeight.W600, letterSpacing = 0.8.sp))
+                Text("EMAIL", style = labelStyle())
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("admin@abcoil.com", color = SubText, fontSize = 14.sp) },
-                    colors = TextFieldDefaults.colors(
-                        unfocusedIndicatorColor = BorderColor,
-                        unfocusedContainerColor = InputBg,
-                        focusedContainerColor   = InputBg,
-                        focusedIndicatorColor   = OrangeAccent,
-                        unfocusedTextColor      = TextWhite,
-                        focusedTextColor        = TextWhite,
-                        cursorColor             = OrangeAccent
-                    ),
+                    placeholder = { Text("abc@gmail.com", color = SubText, fontSize = 14.sp) },
+                    colors = fieldColors(),
                     singleLine = true
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(text = "PASSWORD", style = TextStyle(color = SubText, fontSize = 11.sp, fontWeight = FontWeight.W600, letterSpacing = 0.8.sp))
+                Text("ADDRESS", style = labelStyle())
+                Spacer(modifier = Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Kathmandu", color = SubText, fontSize = 14.sp) },
+                    colors = fieldColors(),
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text("CONTACT", style = labelStyle())
+                Spacer(modifier = Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = contact,
+                    onValueChange = { contact = it },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("98XXXXXXXX", color = SubText, fontSize = 14.sp) },
+                    colors = fieldColors(),
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Text("PASSWORD", style = labelStyle())
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedTextField(
                     value = password,
@@ -194,9 +194,9 @@ fun RegistrationBody() {
                         IconButton(onClick = { visibility = !visibility }) {
                             Icon(
                                 painter = if (visibility)
-                                    painterResource(R.drawable.facebook)
+                                    painterResource(R.drawable.baseline_visibility_24)
                                 else
-                                    painterResource(R.drawable.google),
+                                    painterResource(R.drawable.baseline_visibility_off_24),
                                 contentDescription = null,
                                 tint = SubText
                             )
@@ -204,16 +204,8 @@ fun RegistrationBody() {
                     },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Create a strong password", color = SubText, fontSize = 14.sp) },
-                    colors = TextFieldDefaults.colors(
-                        unfocusedIndicatorColor = BorderColor,
-                        unfocusedContainerColor = InputBg,
-                        focusedContainerColor   = InputBg,
-                        focusedIndicatorColor   = OrangeAccent,
-                        unfocusedTextColor      = TextWhite,
-                        focusedTextColor        = TextWhite,
-                        cursorColor             = OrangeAccent
-                    ),
+                    placeholder = { Text("••••••••", color = SubText, fontSize = 14.sp) },
+                    colors = fieldColors(),
                     singleLine = true
                 )
 
@@ -221,50 +213,70 @@ fun RegistrationBody() {
 
                 Button(
                     onClick = {
-                        val sharedPreferences = context.getSharedPreferences("User", Context.MODE_PRIVATE)
-                        val editor = sharedPreferences.edit()
-                        editor.putString("email", email)
-                        editor.putString("password", password)
-                        editor.putString("name", name)
-                        editor.putString("address", address)
-                        editor.putString("storeName", storeName)
-                        editor.putString("vatNumber", vatNumber)
-                        editor.apply()
-                        Toast.makeText(context, "Registered successfully!", Toast.LENGTH_SHORT).show()
-                        val intent = Intent(context, LoginActivity::class.java)
-                        context.startActivity(intent)
-                        activity.finish()
+                        if (name.isEmpty() || email.isEmpty() || address.isEmpty() ||
+                            contact.isEmpty() || password.isEmpty()
+                        ) {
+                            Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        userViewModel.register(email, password) { success, msg, userId ->
+                            if (success) {
+                                val userModel = UserModel(
+                                    id      = userId,
+                                    name    = name,
+                                    email   = email,
+                                    address = address,
+                                    contact = contact
+                                )
+                                userViewModel.addUser(userId, userModel) { addSuccess, addMsg ->
+                                    Toast.makeText(context, addMsg, Toast.LENGTH_LONG).show()
+                                    if (addSuccess) activity.finish()
+                                }
+                            } else {
+                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                            }
+                        }
                     },
-                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = OrangeAccent,
                         contentColor   = Color(0xFF1A1100)
                     )
                 ) {
-                    Text(text = "Create Account", fontWeight = FontWeight.W700, fontSize = 16.sp)
+                    Text(
+                        text = "Sign Up",
+                        fontWeight = FontWeight.W700,
+                        fontSize = 16.sp
+                    )
                 }
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
-
-        Row(horizontalArrangement = Arrangement.Center) {
-            Text(text = "Already have an account? ", style = TextStyle(color = SubText, fontSize = 14.sp))
-            Text(
-                text = "Sign In",
-                modifier = Modifier.clickable {
-                    val intent = Intent(context, LoginActivity::class.java)
-                    context.startActivity(intent)
-                    activity.finish()
-                },
-                style = TextStyle(color = OrangeAccent, fontSize = 14.sp, fontWeight = FontWeight.W700)
-            )
-        }
-
-        Spacer(modifier = Modifier.height(40.dp))
     }
 }
+
+@Composable
+private fun labelStyle() = TextStyle(
+    color = SubText,
+    fontSize = 11.sp,
+    fontWeight = FontWeight.W600,
+    letterSpacing = 0.8.sp
+)
+
+@Composable
+private fun fieldColors() = TextFieldDefaults.colors(
+    unfocusedIndicatorColor = BorderColor,
+    unfocusedContainerColor = InputBg,
+    focusedContainerColor   = InputBg,
+    focusedIndicatorColor   = OrangeAccent,
+    unfocusedTextColor      = TextWhite,
+    focusedTextColor        = TextWhite,
+    cursorColor             = OrangeAccent
+)
 
 @Preview(showBackground = true)
 @Composable

@@ -1,25 +1,58 @@
 package com.example.appdevelopment.repo
 
 import com.example.appdevelopment.model.UserModel
-
 interface UserRepo {
 
-    fun login(email:String,password:String, callback: (Boolean,String) -> Unit )
+//    {
+//    "success": true
+//     "message": "OTP link has been sent to your email"
+//    }
 
-fun register(email: String, password: String, callback: (Boolean, String, String) -> Unit)
+    fun login(
+        email: String, password: String,
+        callback: (Boolean, String) -> Unit
+    )
 
-fun addUser(id: String,model: UserModel,callback: (Boolean, String) -> Unit)
 
-fun forgetPassword(email: String , callback : (Boolean, String) -> Unit)
+    fun forgetPassword(
+        email: String,
+        callback: (Boolean, String) -> Unit
+    )
 
-fun getUserById(id: String , callback: (Boolean, String, UserModel?) -> Unit)
+    //    {
+//    "success": true
+//     "message": "all user fetched"
+//    }
 
-fun getAllUser(callback: (Boolean, String, List<UserModel?>) -> Unit)
+    fun getUserById(
+        id: String,
+        callback: (Boolean, String, UserModel?) -> Unit
+    )
 
-fun editProfile(id: String, model: UserModel, callback: (Boolean, String) -> Unit)
+    fun getAllUser(callback: (Boolean, String, List<UserModel?>) -> Unit)
 
-    fun deleteUser(id: String,callback: (Boolean, String) -> Unit )
 
-fun logout(callback: (Boolean, String) -> Unit)
+    fun logout(callback: (Boolean, String) -> Unit)
 
+    //    {
+//    "success": true
+//     "message": "registered",
+//    "userId":""fsdgdfhrtserawedsfdg"
+//    }
+    //authentication
+    fun register(
+        email: String, password: String,
+        callback: (Boolean, String, String) -> Unit
+    )
+
+    //    {
+//    "success": true
+//     "message": "registered",
+//    }
+    //real-time database
+    fun addUser(id: String, model: UserModel, callback: (Boolean, String) -> Unit)
+
+    fun editProfile(id: String, model: UserModel, callback: (Boolean, String) -> Unit)
+
+    fun deleteUser(id: String,callback: (Boolean, String) -> Unit)
 }

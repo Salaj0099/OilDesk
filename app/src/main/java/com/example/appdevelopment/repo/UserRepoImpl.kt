@@ -9,9 +9,11 @@ import com.google.firebase.database.ValueEventListener
 
 class UserRepoImpl : UserRepo {
 
-    private val auth = FirebaseAuth.getInstance()
-    private val database = FirebaseDatabase.getInstance()
-    private val ref = database.getReference("users")
+    val auth = FirebaseAuth.getInstance()
+
+    val database = FirebaseDatabase.getInstance()
+
+    val ref = database.getReference("users")
 
     override fun login(
         email: String,
@@ -21,7 +23,7 @@ class UserRepoImpl : UserRepo {
         auth.signInWithEmailAndPassword(email, password)
             .addOnCompleteListener {
                 if (it.isSuccessful) {
-                    callback(true, "Login success")
+                    callback(true, "Login successful")
                 } else {
                     callback(false, "${it.exception?.message}")
                 }
@@ -45,34 +47,13 @@ class UserRepoImpl : UserRepo {
         id: String,
         callback: (Boolean, String, UserModel?) -> Unit
     ) {
-        TODO("Not yet implemented")
-    }
-
-    override fun getAllUser(callback: (Boolean, String, List<UserModel?>) -> Unit) {
-        TODO("Not yet implemented")
-    }
-
-    override fun editProfile(
-        id: String,
-        model: UserModel,
-        callback: (Boolean, String) -> Unit
-    ) {
-        TODO("Not yet implemented")
-    }
-
-    override fun getUserById(
-        id: String,
-        callback: (Boolean, String, UserModel?) -> Unit
-    ) {
         ref.child(id).addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 if (snapshot.exists()) {
                     val user = snapshot.getValue(UserModel::class.java)
-                    if (user != null) {
-                        callback(true, "User fetched", user)
-                    } else {
-                        callback(false, "User data is null", null)
-                    }
+                    user?.let {
+                        callback(true, "User fetched", it)
+                    } ?: callback(false, "User not found", null)
                 } else {
                     callback(false, "User not found", null)
                 }
@@ -107,6 +88,15 @@ class UserRepoImpl : UserRepo {
         })
     }
 
+    override fun logout(callback: (Boolean, String) -> Unit) {
+        try {
+            auth.signOut()
+            callback(true, "Logout successful")
+        } catch (e: Exception) {
+            callback(false, e.toString())
+        }
+    }
+
     override fun register(
         email: String,
         password: String,
@@ -115,7 +105,7 @@ class UserRepoImpl : UserRepo {
         auth.createUserWithEmailAndPassword(email, password)
             .addOnCompleteListener {
                 if (it.isSuccessful) {
-                    callback(true, "Registration success", "${auth.currentUser?.uid}")
+                    callback(true, "Registered successfully", "${auth.currentUser?.uid}")
                 } else {
                     callback(false, "${it.exception?.message}", "")
                 }
@@ -127,15 +117,7 @@ class UserRepoImpl : UserRepo {
         model: UserModel,
         callback: (Boolean, String) -> Unit
     ) {
-        TODO("Not yet implemented")
-    }
-
-    override fun addUser(
-        id: String,
-        model: UserModel,
-        callback: (Boolean, String) -> Unit
-    ) {
-        ref.child(id).setValue(model).addOnCompleteListener {
+        ref.child(id).setValue(model.toMap()).addOnCompleteListener {
             if (it.isSuccessful) {
                 callback(true, "User registered")
             } else {
@@ -162,32 +144,12 @@ class UserRepoImpl : UserRepo {
         id: String,
         callback: (Boolean, String) -> Unit
     ) {
-        val user = auth.currentUser
-        if (user == null) {
-            callback(false, "No authenticated user found")
-            return
-        }
-        ref.child(id).removeValue().addOnCompleteListener { dbTask ->
-            if (dbTask.isSuccessful) {
-                user.delete().addOnCompleteListener { authTask ->
-                    if (authTask.isSuccessful) {
-                        callback(true, "Account deleted successfully")
-                    } else {
-                        callback(false, "${authTask.exception?.message}")
-                    }
-                }
+        ref.child(id).removeValue().addOnCompleteListener {
+            if (it.isSuccessful) {
+                callback(true, "Account deleted successfully")
             } else {
-                callback(false, "${dbTask.exception?.message}")
+                callback(false, "${it.exception?.message}")
             }
-        }
-    }
-
-    override fun logout(callback: (Boolean, String) -> Unit) {
-        try {
-            auth.signOut()
-            callback(true, "Logout successful")
-        } catch (e: Exception) {
-            callback(false, e.message ?: "Logout failed")
         }
     }
 }

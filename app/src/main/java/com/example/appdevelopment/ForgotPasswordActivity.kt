@@ -1,7 +1,6 @@
 package com.example.appdevelopment
 
 import android.app.Activity
-import android.content.Context
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -11,9 +10,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -23,12 +19,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.appdevelopment.repo.UserRepoImpl
+import com.example.appdevelopment.viewmodel.UserViewModel
+import com.example.appdevelopment.ui.theme.*
 
 class ForgotPasswordActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,16 +40,11 @@ class ForgotPasswordActivity : ComponentActivity() {
 @Composable
 fun ForgotPasswordBody() {
 
-    var newPassword     by remember { mutableStateOf("") }
-    var confirmPassword by remember { mutableStateOf("") }
-    var visibility1     by remember { mutableStateOf(false) }
-    var visibility2     by remember { mutableStateOf(false) }
+    var email by remember { mutableStateOf("") }
 
+    val userViewModel = remember { UserViewModel(UserRepoImpl()) }
     val context  = LocalContext.current
     val activity = context as Activity
-
-    val sharedPreferences = context.getSharedPreferences("User", Context.MODE_PRIVATE)
-    val storedEmail = sharedPreferences.getString("email", "No email found") ?: "No email found"
 
     Column(
         modifier = Modifier
@@ -63,7 +55,6 @@ fun ForgotPasswordBody() {
     ) {
 
         Spacer(modifier = Modifier.height(60.dp))
-
 
         Box(
             modifier = Modifier
@@ -94,7 +85,7 @@ fun ForgotPasswordBody() {
         Spacer(modifier = Modifier.height(4.dp))
 
         Text(
-            text = "Reset your account password",
+            text = "Enter your email to receive a reset link",
             style = TextStyle(
                 color = SubText,
                 fontSize = 14.sp,
@@ -112,32 +103,22 @@ fun ForgotPasswordBody() {
             Column(modifier = Modifier.padding(24.dp)) {
 
                 Text(
-                    text = "REGISTERED EMAIL",
+                    text = "Reset Password",
                     style = TextStyle(
-                        color = SubText,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.W600,
-                        letterSpacing = 0.8.sp
+                        color = TextWhite,
+                        fontWeight = FontWeight.W800,
+                        fontSize = 20.sp
                     )
                 )
-                Spacer(modifier = Modifier.height(6.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(InputBg, RoundedCornerShape(12.dp))
-                        .padding(16.dp)
-                ) {
-                    Text(
-                        text = storedEmail,
-                        style = TextStyle(color = OrangeAccent, fontSize = 14.sp, fontWeight = FontWeight.W600)
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
 
                 Text(
-                    text = "NEW PASSWORD",
+                    text = "We'll send a password reset link to your email.",
+                    style = TextStyle(color = SubText, fontSize = 13.sp),
+                    modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
+                )
+
+                Text(
+                    text = "EMAIL",
                     style = TextStyle(
                         color = SubText,
                         fontSize = 11.sp,
@@ -147,68 +128,11 @@ fun ForgotPasswordBody() {
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedTextField(
-                    value = newPassword,
-                    onValueChange = { newPassword = it },
-                    visualTransformation =
-                        if (visibility1) VisualTransformation.None
-                        else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { visibility1 = !visibility1 }) {
-                            Icon(
-                                imageVector = if (visibility1) Icons.Default.Visibility
-                                else Icons.Default.VisibilityOff,
-                                contentDescription = null,
-                                tint = SubText
-                            )
-                        }
-                    },
+                    value = email,
+                    onValueChange = { email = it },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Enter new password", color = SubText, fontSize = 14.sp) },
-                    colors = TextFieldDefaults.colors(
-                        unfocusedIndicatorColor = BorderColor,
-                        unfocusedContainerColor = InputBg,
-                        focusedContainerColor   = InputBg,
-                        focusedIndicatorColor   = OrangeAccent,
-                        unfocusedTextColor      = TextWhite,
-                        focusedTextColor        = TextWhite,
-                        cursorColor             = OrangeAccent
-                    ),
-                    singleLine = true
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-
-                Text(
-                    text = "CONFIRM PASSWORD",
-                    style = TextStyle(
-                        color = SubText,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.W600,
-                        letterSpacing = 0.8.sp
-                    )
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = confirmPassword,
-                    onValueChange = { confirmPassword = it },
-                    visualTransformation =
-                        if (visibility2) VisualTransformation.None
-                        else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { visibility2 = !visibility2 }) {
-                            Icon(
-                                imageVector = if (visibility2) Icons.Default.Visibility
-                                else Icons.Default.VisibilityOff,
-                                contentDescription = null,
-                                tint = SubText
-                            )
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Confirm new password", color = SubText, fontSize = 14.sp) },
+                    placeholder = { Text("Enter your email", color = SubText, fontSize = 14.sp) },
                     colors = TextFieldDefaults.colors(
                         unfocusedIndicatorColor = BorderColor,
                         unfocusedContainerColor = InputBg,
@@ -223,26 +147,15 @@ fun ForgotPasswordBody() {
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-
                 Button(
                     onClick = {
-                        when {
-                            newPassword.isEmpty() || confirmPassword.isEmpty() -> {
-                                Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
-                            }
-                            newPassword != confirmPassword -> {
-                                Toast.makeText(context, "Passwords do not match", Toast.LENGTH_SHORT).show()
-                            }
-                            newPassword.length < 6 -> {
-                                Toast.makeText(context, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
-                            }
-                            else -> {
-                                val editor = sharedPreferences.edit()
-                                editor.putString("password", newPassword)
-                                editor.apply()
-                                Toast.makeText(context, "Password reset successful!", Toast.LENGTH_SHORT).show()
-                                activity.finish()
-                            }
+                        if (email.isEmpty()) {
+                            Toast.makeText(context, "Please enter your email", Toast.LENGTH_SHORT).show()
+                            return@Button
+                        }
+                        userViewModel.forgetPassword(email) { success, msg ->
+                            Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                            if (success) activity.finish()
                         }
                     },
                     modifier = Modifier
@@ -255,7 +168,7 @@ fun ForgotPasswordBody() {
                     )
                 ) {
                     Text(
-                        text = "Reset Password",
+                        text = "Send Reset Link",
                         fontWeight = FontWeight.W700,
                         fontSize = 16.sp
                     )
