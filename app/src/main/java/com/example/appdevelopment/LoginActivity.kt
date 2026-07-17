@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -99,7 +100,9 @@ fun LoginBody() {
                 emailError = ""
             },
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("email"),
             placeholder = { Text("you@example.com", color = SubText, fontSize = 14.sp) },
             colors = authFieldColors(),
             singleLine = true,
@@ -136,7 +139,9 @@ fun LoginBody() {
                 }
             },
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("password"),
             placeholder = { Text("••••••••", color = SubText, fontSize = 14.sp) },
             colors = authFieldColors(),
             singleLine = true,
@@ -185,7 +190,8 @@ fun LoginBody() {
             },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(50.dp),
+                .height(50.dp)
+                .testTag("login"),
             shape = RoundedCornerShape(12.dp),
             enabled = !isLoading,
             colors = ButtonDefaults.buttonColors(
@@ -216,9 +222,11 @@ fun LoginBody() {
             )
             Text(
                 text = "Create account",
-                modifier = Modifier.clickable {
-                    context.startActivity(Intent(context, RegistrationActivity::class.java))
-                },
+                modifier = Modifier
+                    .testTag("register")
+                    .clickable {
+                        context.startActivity(Intent(context, RegistrationActivity::class.java))
+                    },
                 style = TextStyle(color = OrangeAccent, fontSize = 14.sp, fontWeight = FontWeight.W700)
             )
         }
