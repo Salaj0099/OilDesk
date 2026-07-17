@@ -3,10 +3,6 @@ package com.example.appdevelopment.repo
 import com.example.appdevelopment.model.UserModel
 interface UserRepo {
 
-//    {
-//    "success": true
-//     "message": "OTP link has been sent to your email"
-//    }
 
     fun login(
         email: String, password: String,
@@ -19,10 +15,6 @@ interface UserRepo {
         callback: (Boolean, String) -> Unit
     )
 
-    //    {
-//    "success": true
-//     "message": "all user fetched"
-//    }
 
     fun getUserById(
         id: String,
@@ -34,22 +26,11 @@ interface UserRepo {
 
     fun logout(callback: (Boolean, String) -> Unit)
 
-    //    {
-//    "success": true
-//     "message": "registered",
-//    "userId":""fsdgdfhrtserawedsfdg"
-//    }
-    //authentication
     fun register(
         email: String, password: String,
         callback: (Boolean, String, String) -> Unit
     )
 
-    //    {
-//    "success": true
-//     "message": "registered",
-//    }
-    //real-time database
     fun addUser(id: String, model: UserModel, callback: (Boolean, String) -> Unit)
 
     fun editProfile(id: String, model: UserModel, callback: (Boolean, String) -> Unit)

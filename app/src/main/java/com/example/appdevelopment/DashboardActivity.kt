@@ -18,14 +18,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.example.appdevelopment.View.BottomNavBar
 import com.example.appdevelopment.View.ProfileMenu
+import com.example.appdevelopment.View.SalesActivity
 import com.example.appdevelopment.model.LOW_STOCK_LIMIT
 import com.example.appdevelopment.model.formatQty
+import com.example.appdevelopment.model.formatRs
 import com.example.appdevelopment.repo.ProductRepoImpl
 import com.example.appdevelopment.repo.SaleRepoImpl
+import com.example.appdevelopment.repo.UserRepoImpl
 import com.example.appdevelopment.viewmodel.ProductViewModel
 import com.example.appdevelopment.viewmodel.SaleViewModel
+import com.example.appdevelopment.viewmodel.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -49,16 +55,21 @@ class DashboardActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen() {
+    val context = LocalContext.current
     val productViewModel = remember { ProductViewModel(ProductRepoImpl()) }
     val saleViewModel = remember { SaleViewModel(SaleRepoImpl()) }
+    val userViewModel = remember { UserViewModel(UserRepoImpl()) }
     val products by productViewModel.allProducts.observeAsState(emptyList())
     val sales by saleViewModel.allSales.observeAsState(emptyList())
+    val user by userViewModel.user.observeAsState()
 
-    // make sure Petrol, Diesel and Kerosene exist in the database
     LaunchedEffect(Unit) {
         productViewModel.setupDefaultProducts()
         productViewModel.getAllProduct()
         saleViewModel.getAllSale()
+        FirebaseAuth.getInstance().currentUser?.uid?.let {
+            userViewModel.getUserById(it)
+        }
     }
 
     val today = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
@@ -83,10 +94,17 @@ fun DashboardScreen() {
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            val storeName = user?.storeName ?: ""
+            val vatNumber = user?.vatNumber ?: ""
             Text(
-                text = "ABC Oil Store",
+                text = storeName.ifBlank { "Add store name in Profile" },
                 fontWeight = FontWeight.Bold,
                 fontSize = 20.sp
+            )
+            Text(
+                text = if (vatNumber.isBlank()) "Add VAT number" else "VAT No: $vatNumber",
+                fontSize = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = "Today: $today",
@@ -94,9 +112,15 @@ fun DashboardScreen() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
-            // today's sales summary
             Card(
-                modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    val intent = Intent(context, SalesActivity::class.java)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    context.startActivity(intent)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics { contentDescription = "Open today's sales" },
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
             ) {
                 Column(
@@ -111,7 +135,7 @@ fun DashboardScreen() {
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Total: ${todaySales.sumOf { it.quantity * it.price }}",
+                        text = "Total: ${formatRs(todaySales.sumOf { it.quantity * it.price })}",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
@@ -125,7 +149,6 @@ fun DashboardScreen() {
                 }
             }
 
-            // low stock warnings
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -160,7 +183,6 @@ fun DashboardScreen() {
                 }
             }
 
-            // current stock and rates
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)

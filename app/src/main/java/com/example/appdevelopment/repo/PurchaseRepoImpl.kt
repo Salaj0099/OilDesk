@@ -12,7 +12,6 @@ class PurchaseRepoImpl : PurchaseRepo {
     private val ref = database.getReference("purchases")
     private val productRef = database.getReference("products")
 
-    // reads the product once so we can adjust its stock
     private fun getProduct(productId: String, callback: (ProductModel?) -> Unit) {
         productRef.child(productId)
             .addListenerForSingleValueEvent(object : ValueEventListener {

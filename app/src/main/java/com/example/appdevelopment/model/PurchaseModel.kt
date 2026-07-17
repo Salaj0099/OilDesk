@@ -2,7 +2,6 @@ package com.example.appdevelopment.model
 
 import java.util.Locale
 
-// NOC sells to the store Rs 5 below the selling rate
 const val NOC_DEALER_MARGIN_RS = 5.0
 
 fun formatRs(amount: Double): String {

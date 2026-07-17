@@ -32,7 +32,6 @@ import com.example.appdevelopment.repo.UserRepoImpl
 import com.example.appdevelopment.viewmodel.UserViewModel
 import com.google.firebase.auth.FirebaseAuth
 
-// profile button with dropdown, used on the top bar of all pages after login
 @Composable
 fun ProfileMenu() {
     val context = LocalContext.current

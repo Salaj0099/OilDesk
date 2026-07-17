@@ -11,21 +11,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,11 +51,14 @@ fun LoginBody() {
 
     val userViewModel = remember { UserViewModel(UserRepoImpl()) }
 
-    var email      by remember { mutableStateOf("") }
-    var password   by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     var visibility by remember { mutableStateOf(false) }
+    var emailError by remember { mutableStateOf("") }
+    var passwordError by remember { mutableStateOf("") }
+    var isLoading by remember { mutableStateOf(false) }
 
-    val context  = LocalContext.current
+    val context = LocalContext.current
     val activity = context as Activity
 
     Column(
@@ -63,218 +66,160 @@ fun LoginBody() {
             .fillMaxSize()
             .background(DarkBg)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .imePadding()
+            .padding(horizontal = 24.dp)
     ) {
 
-        Spacer(modifier = Modifier.height(60.dp))
+        Spacer(modifier = Modifier.height(56.dp))
 
-        Box(
-            modifier = Modifier
-                .size(72.dp)
-                .background(
-                    brush = Brush.linearGradient(
-                        colors = listOf(Color(0xFFF5A623), Color(0xFFC47F0A))
-                    ),
-                    shape = RoundedCornerShape(20.dp)
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text("⛽", fontSize = 32.sp)
+        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            AuthBrand()
         }
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        Text(
-            text = "ABC Oil Store",
-            style = TextStyle(
-                color = OrangeAccent,
-                fontWeight = FontWeight.W800,
-                fontSize = 22.sp,
-                textAlign = TextAlign.Center,
-                letterSpacing = (-0.5).sp
-            )
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Text(
-            text = "VAT Billing System",
-            style = TextStyle(
-                color = SubText,
-                fontSize = 14.sp,
-                textAlign = TextAlign.Center
-            )
-        )
 
         Spacer(modifier = Modifier.height(40.dp))
 
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = SurfaceDark),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(modifier = Modifier.padding(24.dp)) {
+        Text(
+            text = "Welcome back",
+            style = TextStyle(color = TextWhite, fontWeight = FontWeight.W800, fontSize = 22.sp)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = "Sign in to manage your daily business.",
+            style = TextStyle(color = SubText, fontSize = 13.sp)
+        )
 
-                Text(
-                    text = "Sign In",
-                    style = TextStyle(
-                        color = TextWhite,
-                        fontWeight = FontWeight.W800,
-                        fontSize = 20.sp
-                    )
-                )
+        Spacer(modifier = Modifier.height(28.dp))
 
-                Text(
-                    text = "Welcome back! Enter your credentials to continue.",
-                    style = TextStyle(color = SubText, fontSize = 13.sp),
-                    modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
-                )
+        Text(text = "EMAIL", style = authLabelStyle)
+        Spacer(modifier = Modifier.height(6.dp))
+        OutlinedTextField(
+            value = email,
+            onValueChange = {
+                email = it
+                emailError = ""
+            },
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("you@example.com", color = SubText, fontSize = 14.sp) },
+            colors = authFieldColors(),
+            singleLine = true,
+            isError = emailError.isNotBlank(),
+            supportingText = {
+                if (emailError.isNotBlank()) Text(emailError, fontSize = 12.sp)
+            },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+        )
 
-                Text(
-                    text = "EMAIL",
-                    style = TextStyle(
-                        color = SubText,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.W600,
-                        letterSpacing = 0.8.sp
-                    )
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("admin@abcoil.com", color = SubText, fontSize = 14.sp) },
-                    colors = TextFieldDefaults.colors(
-                        unfocusedIndicatorColor = BorderColor,
-                        unfocusedContainerColor = InputBg,
-                        focusedContainerColor   = InputBg,
-                        focusedIndicatorColor   = OrangeAccent,
-                        unfocusedTextColor      = TextWhite,
-                        focusedTextColor        = TextWhite,
-                        cursorColor             = OrangeAccent
-                    ),
-                    singleLine = true
-                )
+        Spacer(modifier = Modifier.height(12.dp))
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                Text(
-                    text = "PASSWORD",
-                    style = TextStyle(
-                        color = SubText,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.W600,
-                        letterSpacing = 0.8.sp
-                    )
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    visualTransformation =
-                        if (visibility) VisualTransformation.None
-                        else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { visibility = !visibility }) {
-                            Icon(
-                                painter = if (visibility)
-                                    painterResource(R.drawable.baseline_visibility_24)
-                                else
-                                    painterResource(R.drawable.baseline_visibility_off_24),
-                                contentDescription = null,
-                                tint = SubText
-                            )
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("••••••••", color = SubText, fontSize = 14.sp) },
-                    colors = TextFieldDefaults.colors(
-                        unfocusedIndicatorColor = BorderColor,
-                        unfocusedContainerColor = InputBg,
-                        focusedContainerColor   = InputBg,
-                        focusedIndicatorColor   = OrangeAccent,
-                        unfocusedTextColor      = TextWhite,
-                        focusedTextColor        = TextWhite,
-                        cursorColor             = OrangeAccent
-                    ),
-                    singleLine = true
-                )
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = "Forgot password?",
-                    modifier = Modifier
-                        .align(Alignment.End)
-                        .clickable {
-                            val intent = Intent(context, ForgotPasswordActivity::class.java)
-                            context.startActivity(intent)
-                        },
-                    style = TextStyle(
-                        color = OrangeAccent,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.W600
-                    )
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Button(
-                    onClick = {
-                        if (email.isEmpty() || password.isEmpty()) {
-                            Toast.makeText(context, "Please fill all fields", Toast.LENGTH_SHORT).show()
-                            return@Button
-                        }
-                        userViewModel.login(email, password) { success, msg ->
-                            if (success) {
-                                val intent = Intent(context, DashboardActivity::class.java)
-                                context.startActivity(intent)
-                                activity.finish()
-                            } else {
-                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = OrangeAccent,
-                        contentColor   = Color(0xFF1A1100)
-                    )
-                ) {
-                    Text(
-                        text = "Sign In",
-                        fontWeight = FontWeight.W700,
-                        fontSize = 16.sp
+        Text(text = "PASSWORD", style = authLabelStyle)
+        Spacer(modifier = Modifier.height(6.dp))
+        OutlinedTextField(
+            value = password,
+            onValueChange = {
+                password = it
+                passwordError = ""
+            },
+            visualTransformation =
+                if (visibility) VisualTransformation.None
+                else PasswordVisualTransformation(),
+            trailingIcon = {
+                IconButton(onClick = { visibility = !visibility }) {
+                    Icon(
+                        painter = if (visibility)
+                            painterResource(R.drawable.baseline_visibility_24)
+                        else
+                            painterResource(R.drawable.baseline_visibility_off_24),
+                        contentDescription = if (visibility) "Hide password" else "Show password",
+                        tint = SubText
                     )
                 }
+            },
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+            placeholder = { Text("••••••••", color = SubText, fontSize = 14.sp) },
+            colors = authFieldColors(),
+            singleLine = true,
+            isError = passwordError.isNotBlank(),
+            supportingText = {
+                if (passwordError.isNotBlank()) Text(passwordError, fontSize = 12.sp)
+            }
+        )
+
+        Text(
+            text = "Forgot password?",
+            modifier = Modifier
+                .align(Alignment.End)
+                .clickable {
+                    context.startActivity(Intent(context, ForgotPasswordActivity::class.java))
+                }
+                .padding(vertical = 8.dp),
+            style = TextStyle(color = OrangeAccent, fontSize = 13.sp, fontWeight = FontWeight.W600)
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                var valid = true
+                if (email.isBlank() || !email.contains("@")) {
+                    emailError = "Enter a valid email address"
+                    valid = false
+                }
+                if (password.isBlank()) {
+                    passwordError = "Enter your password"
+                    valid = false
+                }
+                if (!valid) return@Button
+
+                isLoading = true
+                userViewModel.login(email.trim(), password) { success, msg ->
+                    isLoading = false
+                    if (success) {
+                        context.startActivity(Intent(context, DashboardActivity::class.java))
+                        activity.finish()
+                    } else {
+                        Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                    }
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            shape = RoundedCornerShape(12.dp),
+            enabled = !isLoading,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = OrangeAccent,
+                contentColor = Color(0xFF1A1100)
+            )
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = Color(0xFF1A1100)
+                )
+            } else {
+                Text(text = "Sign in", fontWeight = FontWeight.W700, fontSize = 16.sp)
             }
         }
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        Row(horizontalArrangement = Arrangement.Center) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center
+        ) {
             Text(
                 text = "Don't have an account? ",
                 style = TextStyle(color = SubText, fontSize = 14.sp)
             )
             Text(
-                text = "Sign Up",
+                text = "Create account",
                 modifier = Modifier.clickable {
-                    val intent = Intent(context, RegistrationActivity::class.java)
-                    context.startActivity(intent)
+                    context.startActivity(Intent(context, RegistrationActivity::class.java))
                 },
-                style = TextStyle(
-                    color = OrangeAccent,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.W700
-                )
+                style = TextStyle(color = OrangeAccent, fontSize = 14.sp, fontWeight = FontWeight.W700)
             )
         }
 

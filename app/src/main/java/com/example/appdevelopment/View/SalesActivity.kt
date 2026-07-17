@@ -1,6 +1,5 @@
 package com.example.appdevelopment.View
 
-import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -11,8 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -75,7 +72,6 @@ fun SalesScreen() {
         }
     }
 
-    // Delete confirmation dialog
     saleToDelete?.let { sale ->
         AlertDialog(
             onDismissRequest = { saleToDelete = null },
@@ -99,7 +95,6 @@ fun SalesScreen() {
         )
     }
 
-    // Edit bottom sheet
     if (saleToEdit != null) {
         ModalBottomSheet(
             onDismissRequest = { saleToEdit = null },
@@ -247,7 +242,6 @@ fun SalesScreen() {
                             fontSize = 16.sp
                         )
                     }
-                    // newest sale first, push keys are already in time order
                     items(sales!!.reversed()) { sale ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),

@@ -29,7 +29,6 @@ data class NavTab(
     val screen: Class<*>,
 )
 
-// bottom navigation used on the four main pages
 @Composable
 fun BottomNavBar(current: String) {
     val context = LocalContext.current
@@ -57,7 +56,6 @@ fun BottomNavBar(current: String) {
                     onClick = {
                         if (current != tab.key) {
                             val intent = Intent(context, tab.screen)
-                            // home stays at the bottom of the stack so back always returns there
                             if (tab.key == "home") intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
                             context.startActivity(intent)
                             if (current != "home") activity.finish()

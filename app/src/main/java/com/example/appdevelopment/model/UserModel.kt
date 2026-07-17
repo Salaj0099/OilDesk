@@ -16,6 +16,8 @@ data class UserModel(
             "email" to email,
             "address" to address,
             "contact" to contact,
+            "storeName" to storeName,
+            "vatNumber" to vatNumber,
         )
     }
 }

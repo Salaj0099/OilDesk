@@ -61,7 +61,6 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
 
     var selectedProduct by remember { mutableStateOf<ProductModel?>(null) }
     var expanded by remember { mutableStateOf(false) }
-    // the store only buys from Nepal Oil Corporation
     val supplierName = "Nepal Oil Corporation (NOC)"
     var quantity by remember { mutableStateOf("") }
     var billNo by remember { mutableStateOf("") }
@@ -105,7 +104,7 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .menuAnchor()
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable)
                 )
                 ExposedDropdownMenu(
                     expanded = expanded,
@@ -152,7 +151,7 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
             selectedProduct?.let { product ->
                 if (product.price > 0) {
                     Text(
-                        text = "Selling rate: ${formatRs(product.price)} per Lit\nNOC purchase rate: ${formatRs(product.price - NOC_DEALER_MARGIN_RS)} per Lit (Rs 5 dealer margin)",
+                        text = "Selling rate: ${formatRs(product.price)} per Lit\nPurchase rate: ${formatRs(product.price - NOC_DEALER_MARGIN_RS)} per Lit",
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 } else {

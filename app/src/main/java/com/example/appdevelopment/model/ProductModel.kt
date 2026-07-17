@@ -2,10 +2,8 @@ package com.example.appdevelopment.model
 
 import java.util.Locale
 
-// a product is low on stock at 4000 litres or less
 const val LOW_STOCK_LIMIT = 4000
 
-// all products are measured in litres
 fun formatQty(quantity: Int): String {
     return String.format(Locale.getDefault(), "%,d", quantity) + " Lit"
 }

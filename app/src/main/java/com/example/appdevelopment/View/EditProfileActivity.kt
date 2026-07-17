@@ -55,6 +55,8 @@ fun EditProfileScreen() {
     var name by remember { mutableStateOf("") }
     var contact by remember { mutableStateOf("") }
     var address by remember { mutableStateOf("") }
+    var storeName by remember { mutableStateOf("") }
+    var vatNumber by remember { mutableStateOf("") }
     var loaded by remember { mutableStateOf(false) }
     var isSaving by remember { mutableStateOf(false) }
 
@@ -62,12 +64,13 @@ fun EditProfileScreen() {
         userViewModel.getUserById(uid)
     }
 
-    // fill the form once with the saved profile details
     LaunchedEffect(user) {
         if (!loaded && user != null) {
             name = user!!.name
             contact = user!!.contact
             address = user!!.address
+            storeName = user!!.storeName.ifBlank { "ABC Oil Store" }
+            vatNumber = user!!.vatNumber
             loaded = true
         }
     }
@@ -137,6 +140,29 @@ fun EditProfileScreen() {
                     singleLine = true
                 )
 
+                Text(
+                    text = "Business Information",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+
+                OutlinedTextField(
+                    value = storeName,
+                    onValueChange = { storeName = it },
+                    label = { Text("Store Name") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                OutlinedTextField(
+                    value = vatNumber,
+                    onValueChange = { vatNumber = it },
+                    label = { Text("VAT Number (optional)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
@@ -155,6 +181,7 @@ fun EditProfileScreen() {
                             when {
                                 name.isBlank() -> Toast.makeText(context, "Enter your name", Toast.LENGTH_SHORT).show()
                                 contact.isBlank() -> Toast.makeText(context, "Enter your phone number", Toast.LENGTH_SHORT).show()
+                                storeName.isBlank() -> Toast.makeText(context, "Enter your store name", Toast.LENGTH_SHORT).show()
                                 else -> {
                                     isSaving = true
                                     val updated = UserModel(
@@ -162,7 +189,9 @@ fun EditProfileScreen() {
                                         name = name.trim(),
                                         email = user?.email ?: "",
                                         address = address.trim(),
-                                        contact = contact.trim()
+                                        contact = contact.trim(),
+                                        storeName = storeName.trim(),
+                                        vatNumber = vatNumber.trim()
                                     )
                                     userViewModel.editProfile(uid, updated) { success, message ->
                                         isSaving = false

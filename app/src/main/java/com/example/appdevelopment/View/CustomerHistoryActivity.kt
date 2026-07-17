@@ -55,7 +55,6 @@ fun CustomerHistoryScreen(customerName: String) {
         viewModel.getAllSale()
     }
 
-    // only this customer's sales
     val customerSales = sales?.filter {
         it.customerName.trim().equals(customerName.trim(), ignoreCase = true)
     }

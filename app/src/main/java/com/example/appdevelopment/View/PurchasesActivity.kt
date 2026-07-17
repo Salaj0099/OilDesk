@@ -75,7 +75,6 @@ fun PurchasesScreen() {
         }
     }
 
-    // Delete confirmation dialog
     purchaseToDelete?.let { purchase ->
         AlertDialog(
             onDismissRequest = { purchaseToDelete = null },
@@ -99,7 +98,6 @@ fun PurchasesScreen() {
         )
     }
 
-    // Edit bottom sheet
     if (purchaseToEdit != null) {
         ModalBottomSheet(
             onDismissRequest = { purchaseToEdit = null },
@@ -234,7 +232,14 @@ fun PurchasesScreen() {
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                     contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
                 ) {
-                    items(purchases!!) { purchase ->
+                    item {
+                        Text(
+                            text = "Recent Purchases",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                    }
+                    items(purchases!!.reversed()) { purchase ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -260,13 +265,6 @@ fun PurchasesScreen() {
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary
                                 )
-                                if (purchase.sellingRate > 0) {
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "Selling rate: ${formatRs(purchase.sellingRate)}  |  Margin: ${formatRs(purchase.sellingRate - purchase.price)}",
-                                        fontSize = 13.sp
-                                    )
-                                }
                                 if (purchase.newStock > 0) {
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(

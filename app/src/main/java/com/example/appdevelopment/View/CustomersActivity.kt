@@ -66,7 +66,6 @@ fun CustomersScreen() {
         viewModel.getAllCustomer()
     }
 
-    // Delete confirmation dialog
     customerToDelete?.let { customer ->
         AlertDialog(
             onDismissRequest = { customerToDelete = null },
@@ -90,7 +89,6 @@ fun CustomersScreen() {
         )
     }
 
-    // Add / Edit bottom sheet
     if (showSheet) {
         ModalBottomSheet(
             onDismissRequest = { showSheet = false },
@@ -227,9 +225,16 @@ fun CustomersScreen() {
                         .padding(paddingValues)
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(vertical = 12.dp)
+                    contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
                 ) {
-                    items(customers!!) { customer ->
+                    item {
+                        Text(
+                            text = "Recent Customers",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                    }
+                    items(customers!!.reversed()) { customer ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)

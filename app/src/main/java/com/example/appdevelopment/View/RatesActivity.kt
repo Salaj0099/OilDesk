@@ -68,7 +68,6 @@ fun RatesScreen() {
         }
     }
 
-    // Edit rate bottom sheet
     if (productToEdit != null) {
         ModalBottomSheet(
             onDismissRequest = { productToEdit = null },

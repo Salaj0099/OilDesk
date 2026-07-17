@@ -75,7 +75,6 @@ class ProductRepoImpl : ProductRepo {
         })
     }
 
-    // the app only sells these three products, create them if missing
     override fun setupDefaultProducts() {
         val defaults = listOf(
             ProductModel(id = "petrol", name = "Petrol", description = "Petrol fuel"),
@@ -109,7 +108,6 @@ class ProductRepoImpl : ProductRepo {
         }
     }
 
-    // adds to the current stock using a transaction so two updates cannot overwrite each other
     override fun addStock(
         id: String,
         amount: Int,

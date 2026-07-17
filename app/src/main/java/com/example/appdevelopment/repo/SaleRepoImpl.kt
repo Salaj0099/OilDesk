@@ -14,7 +14,6 @@ class SaleRepoImpl : SaleRepo {
     private val productRef = database.getReference("products")
     private val customerRef = database.getReference("customers")
 
-    // creates a customer record for this name if one does not exist already
     private fun addCustomerIfNew(name: String) {
         customerRef.addListenerForSingleValueEvent(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
@@ -32,7 +31,6 @@ class SaleRepoImpl : SaleRepo {
         })
     }
 
-    // reads the product once so we can adjust its stock
     private fun getProduct(productId: String, callback: (ProductModel?) -> Unit) {
         productRef.child(productId)
             .addListenerForSingleValueEvent(object : ValueEventListener {

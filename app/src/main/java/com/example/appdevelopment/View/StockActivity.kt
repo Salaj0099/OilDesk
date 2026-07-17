@@ -52,6 +52,26 @@ class StockActivity : ComponentActivity() {
     }
 }
 
+@Composable
+fun StockInfoRow(label: String, value: String, highlight: Boolean = false) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = label,
+            fontSize = 14.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Medium,
+            color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StockScreen() {
@@ -78,7 +98,6 @@ fun StockScreen() {
         }
     }
 
-    // Add stock bottom sheet
     if (productToEdit != null) {
         val product = productToEdit!!
         val amount = addQuantity.toIntOrNull()
@@ -101,12 +120,6 @@ fun StockScreen() {
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
 
-                Text(
-                    text = "Current stock: ${formatQty(product.quantity)}",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
                 OutlinedTextField(
                     value = addQuantity,
                     onValueChange = { addQuantity = it },
@@ -115,15 +128,6 @@ fun StockScreen() {
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
-
-                if (amount != null && amount > 0) {
-                    Text(
-                        text = "New total: ${formatQty(product.quantity + amount)}",
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
 
                 Text("Stock Source")
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -140,40 +144,25 @@ fun StockScreen() {
                     Text("Other")
                 }
 
-                if (stockSource == "NOC") {
-                    if (product.price > 0) {
-                        val purchaseRate = product.price - NOC_DEALER_MARGIN_RS
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = "Selling rate: ${formatRs(product.price)} per Lit",
-                                fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = "NOC purchase rate: ${formatRs(purchaseRate)} per Lit (Rs 5 dealer margin)",
-                                fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            if (amount != null && amount > 0) {
-                                Text(
-                                    text = "Purchase total: ${formatRs(amount * purchaseRate)}",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                if (stockSource == "NOC" && product.price <= 0) {
+                    Text(
+                        text = "Selling rate is not set for ${product.name}. Set it on the Rates page before adding NOC stock.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StockInfoRow("Current Stock", formatQty(product.quantity))
+                    if (amount != null && amount > 0) {
+                        StockInfoRow("Quantity to Add", formatQty(amount))
+                        StockInfoRow("New Stock", formatQty(product.quantity + amount))
+                        if (stockSource == "NOC" && product.price > 0) {
+                            val purchaseRate = product.price - NOC_DEALER_MARGIN_RS
+                            StockInfoRow("Selling Rate", formatRs(product.price))
+                            StockInfoRow("Purchase Rate", formatRs(purchaseRate))
+                            StockInfoRow("Total Purchase", formatRs(amount * purchaseRate), highlight = true)
                         }
-                        Text(
-                            text = "This will also be saved in Purchase Records.",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    } else {
-                        Text(
-                            text = "Selling rate is not set for ${product.name}. Set it on the Rates page before adding NOC stock.",
-                            fontSize = 12.sp,
-                            color = MaterialTheme.colorScheme.error
-                        )
                     }
                 }
 
@@ -188,7 +177,6 @@ fun StockScreen() {
                             else -> {
                                 isUpdating = true
                                 if (stockSource == "NOC") {
-                                    // NOC stock always comes in as a purchase, Rs 5 below the selling rate
                                     val date = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
                                     val purchase = PurchaseModel(
                                         productId = product.id,
