@@ -22,7 +22,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.appdevelopment.LoginActivity
 import com.example.appdevelopment.model.ProductModel
+import com.example.appdevelopment.model.NOC_DEALER_MARGIN_RS
 import com.example.appdevelopment.model.PurchaseModel
+import com.example.appdevelopment.model.formatQty
+import com.example.appdevelopment.model.formatRs
 import com.example.appdevelopment.repo.ProductRepoImpl
 import com.example.appdevelopment.repo.PurchaseRepoImpl
 import com.example.appdevelopment.viewmodel.ProductViewModel
@@ -77,7 +80,7 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                actions = { LogoutButton() }
+                actions = { ProfileMenu() }
             )
         }
     ) { paddingValues ->
@@ -86,6 +89,7 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
                 .fillMaxSize()
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
+                .imePadding()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -109,7 +113,7 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
                 ) {
                     products?.forEach { product ->
                         DropdownMenuItem(
-                            text = { Text("${product.name} (Stock: ${product.quantity})") },
+                            text = { Text("${product.name} (Stock: ${formatQty(product.quantity)})") },
                             onClick = {
                                 selectedProduct = product
                                 expanded = false
@@ -139,18 +143,24 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
             OutlinedTextField(
                 value = quantity,
                 onValueChange = { quantity = it },
-                label = { Text("Quantity") },
+                label = { Text("Quantity (Lit)") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
 
             selectedProduct?.let { product ->
-                Text(
-                    text = if (product.price > 0) "Rate: ${product.price} per unit (from Rates page)"
-                    else "Rate not set yet. Please set it on the Rates page first.",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                if (product.price > 0) {
+                    Text(
+                        text = "Selling rate: ${formatRs(product.price)} per Lit\nNOC purchase rate: ${formatRs(product.price - NOC_DEALER_MARGIN_RS)} per Lit (Rs 5 dealer margin)",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    Text(
+                        text = "Rate not set yet. Please set it on the Rates page first.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -160,16 +170,18 @@ fun AddPurchaseScreen(onSuccess: () -> Unit) {
                     when {
                         selectedProduct == null -> Toast.makeText(context, "Select a product", Toast.LENGTH_SHORT).show()
                         selectedProduct!!.price <= 0 -> Toast.makeText(context, "Set the rate for ${selectedProduct!!.name} first", Toast.LENGTH_SHORT).show()
+                        selectedProduct!!.price - NOC_DEALER_MARGIN_RS <= 0 -> Toast.makeText(context, "Selling rate is too low for a NOC purchase", Toast.LENGTH_SHORT).show()
                         quantity.toIntOrNull() == null || quantity.toInt() <= 0 -> Toast.makeText(context, "Enter a valid quantity", Toast.LENGTH_SHORT).show()
                         else -> {
                             isLoading = true
-                            val date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+                            val date = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
                             val purchase = PurchaseModel(
                                 productId = selectedProduct!!.id,
                                 productName = selectedProduct!!.name,
                                 supplierName = supplierName,
                                 quantity = quantity.toInt(),
-                                price = selectedProduct!!.price,
+                                price = selectedProduct!!.price - NOC_DEALER_MARGIN_RS,
+                                sellingRate = selectedProduct!!.price,
                                 billNo = billNo.trim(),
                                 date = date
                             )

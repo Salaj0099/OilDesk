@@ -41,6 +41,8 @@ class PurchaseRepoImpl : PurchaseRepo {
             }
             val id = ref.push().key.toString()
             model.id = id
+            model.previousStock = product.quantity
+            model.newStock = product.quantity + model.quantity
             ref.child(id).setValue(model).addOnCompleteListener {
                 if (it.isSuccessful) {
                     setStock(model.productId, product.quantity + model.quantity)

@@ -184,7 +184,7 @@ fun CustomersScreen() {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                actions = { LogoutButton() }
+                actions = { ProfileMenu() }
             )
         },
         floatingActionButton = {

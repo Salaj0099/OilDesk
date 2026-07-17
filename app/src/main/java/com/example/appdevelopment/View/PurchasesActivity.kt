@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.appdevelopment.LoginActivity
 import com.example.appdevelopment.model.PurchaseModel
+import com.example.appdevelopment.model.formatQty
+import com.example.appdevelopment.model.formatRs
 import com.example.appdevelopment.repo.PurchaseRepoImpl
 import com.example.appdevelopment.viewmodel.PurchaseViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -134,7 +136,7 @@ fun PurchasesScreen() {
                 OutlinedTextField(
                     value = editQuantity,
                     onValueChange = { editQuantity = it },
-                    label = { Text("Quantity") },
+                    label = { Text("Quantity (Lit)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -191,7 +193,7 @@ fun PurchasesScreen() {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                actions = { LogoutButton() }
+                actions = { ProfileMenu() }
             )
         },
         floatingActionButton = {
@@ -230,7 +232,7 @@ fun PurchasesScreen() {
                         .padding(paddingValues)
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(vertical = 12.dp)
+                    contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
                 ) {
                     items(purchases!!) { purchase ->
                         Card(
@@ -254,10 +256,25 @@ fun PurchasesScreen() {
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Qty: ${purchase.quantity}  |  Rate: ${purchase.price}  |  Total: ${purchase.quantity * purchase.price}",
+                                    text = "Qty: ${formatQty(purchase.quantity)}  |  Rate: ${formatRs(purchase.price)}  |  Total: ${formatRs(purchase.quantity * purchase.price)}",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary
                                 )
+                                if (purchase.sellingRate > 0) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Selling rate: ${formatRs(purchase.sellingRate)}  |  Margin: ${formatRs(purchase.sellingRate - purchase.price)}",
+                                        fontSize = 13.sp
+                                    )
+                                }
+                                if (purchase.newStock > 0) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = "Stock: ${formatQty(purchase.previousStock)} to ${formatQty(purchase.newStock)}",
+                                        fontSize = 13.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                                 if (purchase.billNo.isNotBlank()) {
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(

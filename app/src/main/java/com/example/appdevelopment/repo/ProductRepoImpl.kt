@@ -4,6 +4,8 @@ import com.example.appdevelopment.model.ProductModel
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.MutableData
+import com.google.firebase.database.Transaction
 import com.google.firebase.database.ValueEventListener
 
 class ProductRepoImpl : ProductRepo {
@@ -105,6 +107,33 @@ class ProductRepoImpl : ProductRepo {
                 callback(false, "${it.exception?.message}")
             }
         }
+    }
+
+    // adds to the current stock using a transaction so two updates cannot overwrite each other
+    override fun addStock(
+        id: String,
+        amount: Int,
+        callback: (Boolean, String) -> Unit
+    ) {
+        ref.child(id).child("quantity").runTransaction(object : Transaction.Handler {
+            override fun doTransaction(currentData: MutableData): Transaction.Result {
+                val current = currentData.getValue(Int::class.java) ?: 0
+                currentData.value = current + amount
+                return Transaction.success(currentData)
+            }
+
+            override fun onComplete(
+                error: DatabaseError?,
+                committed: Boolean,
+                snapshot: DataSnapshot?
+            ) {
+                if (error == null && committed) {
+                    callback(true, "Stock updated successfully")
+                } else {
+                    callback(false, error?.message ?: "Could not update stock")
+                }
+            }
+        })
     }
 
     override fun getProductByID(

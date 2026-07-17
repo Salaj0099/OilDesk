@@ -139,7 +139,7 @@ fun RatesScreen() {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                actions = { LogoutButton() }
+                actions = { ProfileMenu() }
             )
         }
     ) { paddingValues ->

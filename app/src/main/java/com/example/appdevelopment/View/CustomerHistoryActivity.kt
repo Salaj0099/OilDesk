@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.appdevelopment.LoginActivity
+import com.example.appdevelopment.model.formatQty
 import com.example.appdevelopment.repo.SaleRepoImpl
 import com.example.appdevelopment.viewmodel.SaleViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -69,7 +70,7 @@ fun CustomerHistoryScreen(customerName: String) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                actions = { LogoutButton() }
+                actions = { ProfileMenu() }
             )
         }
     ) { paddingValues ->
@@ -120,7 +121,7 @@ fun CustomerHistoryScreen(customerName: String) {
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Qty: ${sale.quantity}  |  Rate: ${sale.price}  |  Total: ${sale.quantity * sale.price}",
+                                    text = "Qty: ${formatQty(sale.quantity)}  |  Rate: ${sale.price}  |  Total: ${sale.quantity * sale.price}",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary
                                 )

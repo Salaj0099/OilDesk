@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.appdevelopment.LoginActivity
 import com.example.appdevelopment.model.SaleModel
+import com.example.appdevelopment.model.formatQty
 import com.example.appdevelopment.repo.SaleRepoImpl
 import com.example.appdevelopment.viewmodel.SaleViewModel
 import com.google.firebase.auth.FirebaseAuth
@@ -49,7 +50,6 @@ class SalesActivity : ComponentActivity() {
 @Composable
 fun SalesScreen() {
     val context = LocalContext.current
-    val activity = context as Activity
     val viewModel = remember { SaleViewModel(SaleRepoImpl()) }
     val sales by viewModel.allSales.observeAsState(emptyList())
 
@@ -130,7 +130,7 @@ fun SalesScreen() {
                 OutlinedTextField(
                     value = editQuantity,
                     onValueChange = { editQuantity = it },
-                    label = { Text("Quantity") },
+                    label = { Text("Quantity (Lit)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -198,14 +198,10 @@ fun SalesScreen() {
         topBar = {
             TopAppBar(
                 title = { Text("Sales") },
-                navigationIcon = {
-                    IconButton(onClick = { activity.finish() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = { LogoutButton() }
+                actions = { ProfileMenu() }
             )
         },
+        bottomBar = { BottomNavBar("sales") },
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 context.startActivity(Intent(context, AddSaleActivity::class.java))
@@ -242,9 +238,17 @@ fun SalesScreen() {
                         .padding(paddingValues)
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(vertical = 12.dp)
+                    contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
                 ) {
-                    items(sales!!) { sale ->
+                    item {
+                        Text(
+                            text = "Recent Sales",
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                    }
+                    // newest sale first, push keys are already in time order
+                    items(sales!!.reversed()) { sale ->
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
@@ -266,7 +270,7 @@ fun SalesScreen() {
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = "Qty: ${sale.quantity}  |  Rate: ${sale.price}  |  Total: ${sale.quantity * sale.price}",
+                                    text = "Qty: ${formatQty(sale.quantity)}  |  Rate: ${sale.price}  |  Total: ${sale.quantity * sale.price}",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary
                                 )

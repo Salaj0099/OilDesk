@@ -53,6 +53,16 @@
             android:label="Rates"
             android:theme="@style/Theme.AppDevelopment" />
         <activity
+            android:name=".View.EditProfileActivity"
+            android:exported="false"
+            android:label="Edit Profile"
+            android:theme="@style/Theme.AppDevelopment" />
+        <activity
+            android:name=".View.MoreActivity"
+            android:exported="false"
+            android:label="More"
+            android:theme="@style/Theme.AppDevelopment" />
+        <activity
             android:name=".View.CustomersActivity"
             android:exported="false"
             android:label="Customers"

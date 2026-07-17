@@ -1,6 +1,6 @@
 package com.example.appdevelopment.View
 
-import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.livedata.observeAsState
@@ -23,12 +21,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import android.content.Intent
 import com.example.appdevelopment.LoginActivity
+import com.example.appdevelopment.model.LOW_STOCK_LIMIT
+import com.example.appdevelopment.model.NOC_DEALER_MARGIN_RS
 import com.example.appdevelopment.model.ProductModel
+import com.example.appdevelopment.model.PurchaseModel
+import com.example.appdevelopment.model.formatQty
+import com.example.appdevelopment.model.formatRs
 import com.example.appdevelopment.repo.ProductRepoImpl
+import com.example.appdevelopment.repo.PurchaseRepoImpl
 import com.example.appdevelopment.viewmodel.ProductViewModel
+import com.example.appdevelopment.viewmodel.PurchaseViewModel
 import com.google.firebase.auth.FirebaseAuth
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class StockActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -49,12 +56,13 @@ class StockActivity : ComponentActivity() {
 @Composable
 fun StockScreen() {
     val context = LocalContext.current
-    val activity = context as Activity
     val viewModel = remember { ProductViewModel(ProductRepoImpl()) }
+    val purchaseViewModel = remember { PurchaseViewModel(PurchaseRepoImpl()) }
     val products by viewModel.allProducts.observeAsState(emptyList())
 
     var productToEdit by remember { mutableStateOf<ProductModel?>(null) }
-    var editQuantity by remember { mutableStateOf("") }
+    var addQuantity by remember { mutableStateOf("") }
+    var stockSource by remember { mutableStateOf("") }
     var isUpdating by remember { mutableStateOf(false) }
 
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -64,15 +72,19 @@ fun StockScreen() {
     }
 
     LaunchedEffect(productToEdit) {
-        productToEdit?.let {
-            editQuantity = it.quantity.toString()
+        if (productToEdit != null) {
+            addQuantity = ""
+            stockSource = ""
         }
     }
 
-    // Edit stock bottom sheet
+    // Add stock bottom sheet
     if (productToEdit != null) {
+        val product = productToEdit!!
+        val amount = addQuantity.toIntOrNull()
+
         ModalBottomSheet(
-            onDismissRequest = { productToEdit = null },
+            onDismissRequest = { if (!isUpdating) productToEdit = null },
             sheetState = sheetState
         ) {
             Column(
@@ -83,43 +95,146 @@ fun StockScreen() {
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(
-                    text = "Update Stock (${productToEdit!!.name})",
+                    text = "Add Stock (${product.name})",
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
 
+                Text(
+                    text = "Current stock: ${formatQty(product.quantity)}",
+                    fontSize = 14.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
                 OutlinedTextField(
-                    value = editQuantity,
-                    onValueChange = { editQuantity = it },
-                    label = { Text("Stock Quantity") },
+                    value = addQuantity,
+                    onValueChange = { addQuantity = it },
+                    label = { Text("Quantity to Add (Lit)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
                 )
+
+                if (amount != null && amount > 0) {
+                    Text(
+                        text = "New total: ${formatQty(product.quantity + amount)}",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Text("Stock Source")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = stockSource == "NOC",
+                        onClick = { stockSource = "NOC" }
+                    )
+                    Text("NOC")
+                    Spacer(modifier = Modifier.width(16.dp))
+                    RadioButton(
+                        selected = stockSource == "Other",
+                        onClick = { stockSource = "Other" }
+                    )
+                    Text("Other")
+                }
+
+                if (stockSource == "NOC") {
+                    if (product.price > 0) {
+                        val purchaseRate = product.price - NOC_DEALER_MARGIN_RS
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = "Selling rate: ${formatRs(product.price)} per Lit",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "NOC purchase rate: ${formatRs(purchaseRate)} per Lit (Rs 5 dealer margin)",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (amount != null && amount > 0) {
+                                Text(
+                                    text = "Purchase total: ${formatRs(amount * purchaseRate)}",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                        Text(
+                            text = "This will also be saved in Purchase Records.",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Text(
+                            text = "Selling rate is not set for ${product.name}. Set it on the Rates page before adding NOC stock.",
+                            fontSize = 12.sp,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Button(
                     onClick = {
                         when {
-                            editQuantity.isBlank() -> Toast.makeText(context, "Enter stock quantity", Toast.LENGTH_SHORT).show()
-                            editQuantity.toIntOrNull() == null || editQuantity.toInt() < 0 -> Toast.makeText(context, "Enter a valid quantity", Toast.LENGTH_SHORT).show()
+                            amount == null || amount <= 0 -> Toast.makeText(context, "Enter a valid quantity", Toast.LENGTH_SHORT).show()
+                            stockSource == "NOC" && product.price <= 0 -> Toast.makeText(context, "Set the rate for ${product.name} first on the Rates page", Toast.LENGTH_SHORT).show()
+                            stockSource == "NOC" && product.price - NOC_DEALER_MARGIN_RS <= 0 -> Toast.makeText(context, "Selling rate is too low for a NOC purchase", Toast.LENGTH_SHORT).show()
                             else -> {
                                 isUpdating = true
-                                val updated = productToEdit!!.copy(quantity = editQuantity.toInt())
-                                viewModel.updateProduct(updated.id, updated) { success, message ->
-                                    isUpdating = false
-                                    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-                                    if (success) productToEdit = null
+                                if (stockSource == "NOC") {
+                                    // NOC stock always comes in as a purchase, Rs 5 below the selling rate
+                                    val date = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
+                                    val purchase = PurchaseModel(
+                                        productId = product.id,
+                                        productName = product.name,
+                                        supplierName = "Nepal Oil Corporation (NOC)",
+                                        quantity = amount,
+                                        price = product.price - NOC_DEALER_MARGIN_RS,
+                                        sellingRate = product.price,
+                                        billNo = "",
+                                        date = date
+                                    )
+                                    purchaseViewModel.addPurchase(purchase) { success, message ->
+                                        isUpdating = false
+                                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                        if (success) productToEdit = null
+                                    }
+                                } else {
+                                    viewModel.addStock(product.id, amount) { success, message ->
+                                        isUpdating = false
+                                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                        if (success) productToEdit = null
+                                    }
                                 }
                             }
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !isUpdating
+                    enabled = stockSource.isNotBlank() && !isUpdating
                 ) {
-                    Text("Update Stock")
+                    if (isUpdating) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Text("Add Stock")
+                    }
+                }
+
+                if (stockSource.isBlank()) {
+                    Text(
+                        text = "Select where the stock came from to continue.",
+                        fontSize = 12.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
@@ -129,15 +244,11 @@ fun StockScreen() {
         modifier = Modifier.fillMaxSize(),
         topBar = {
             TopAppBar(
-                title = { Text("Stock") },
-                navigationIcon = {
-                    IconButton(onClick = { activity.finish() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                actions = { LogoutButton() }
+                title = { Text("Inventory") },
+                actions = { ProfileMenu() }
             )
-        }
+        },
+        bottomBar = { BottomNavBar("inventory") }
     ) { paddingValues ->
         when {
             products == null -> {
@@ -167,7 +278,7 @@ fun StockScreen() {
                         .padding(paddingValues)
                         .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    contentPadding = PaddingValues(vertical = 12.dp)
+                    contentPadding = PaddingValues(top = 12.dp, bottom = 24.dp)
                 ) {
                     items(products!!) { product ->
                         Card(
@@ -192,9 +303,13 @@ fun StockScreen() {
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = if (product.quantity > 0) "In Stock: ${product.quantity}" else "Out of Stock",
+                                    text = when {
+                                        product.quantity <= 0 -> "Out of Stock"
+                                        product.quantity <= LOW_STOCK_LIMIT -> "In Stock: ${formatQty(product.quantity)} (Low)"
+                                        else -> "In Stock: ${formatQty(product.quantity)}"
+                                    },
                                     fontSize = 14.sp,
-                                    color = if (product.quantity > 0) MaterialTheme.colorScheme.onSurface else Color.Red
+                                    color = if (product.quantity <= LOW_STOCK_LIMIT) Color.Red else MaterialTheme.colorScheme.onSurface
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Row(
@@ -202,7 +317,7 @@ fun StockScreen() {
                                     horizontalArrangement = Arrangement.End
                                 ) {
                                     TextButton(onClick = { productToEdit = product }) {
-                                        Text("Update Stock", color = MaterialTheme.colorScheme.primary)
+                                        Text("Add Stock", color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
                             }

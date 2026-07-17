@@ -10,4 +10,5 @@ interface ProductRepo {
     fun getProductByID(id: String, callback: (Boolean, String, ProductModel?) -> Unit)
     fun setupDefaultProducts()
     fun updateRate(id: String, rate: Double, callback: (Boolean, String) -> Unit)
+    fun addStock(id: String, amount: Int, callback: (Boolean, String) -> Unit)
 }

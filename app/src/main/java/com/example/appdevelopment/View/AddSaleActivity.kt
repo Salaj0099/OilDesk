@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.example.appdevelopment.LoginActivity
 import com.example.appdevelopment.model.ProductModel
 import com.example.appdevelopment.model.SaleModel
+import com.example.appdevelopment.model.formatQty
 import com.example.appdevelopment.repo.ProductRepoImpl
 import com.example.appdevelopment.repo.SaleRepoImpl
 import com.example.appdevelopment.viewmodel.ProductViewModel
@@ -77,7 +78,7 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
                 },
-                actions = { LogoutButton() }
+                actions = { ProfileMenu() }
             )
         }
     ) { paddingValues ->
@@ -86,6 +87,7 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
                 .fillMaxSize()
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState())
+                .imePadding()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -109,7 +111,7 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
                 ) {
                     products?.forEach { product ->
                         DropdownMenuItem(
-                            text = { Text("${product.name} (Stock: ${product.quantity})") },
+                            text = { Text("${product.name} (Stock: ${formatQty(product.quantity)})") },
                             onClick = {
                                 selectedProduct = product
                                 expanded = false
@@ -130,7 +132,7 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
             OutlinedTextField(
                 value = quantity,
                 onValueChange = { quantity = it },
-                label = { Text("Quantity") },
+                label = { Text("Quantity (Lit)") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
@@ -168,7 +170,7 @@ fun AddSaleScreen(onSuccess: () -> Unit) {
                         selectedProduct!!.price <= 0 -> Toast.makeText(context, "Set the rate for ${selectedProduct!!.name} first", Toast.LENGTH_SHORT).show()
                         customerName.isBlank() -> Toast.makeText(context, "Enter customer name", Toast.LENGTH_SHORT).show()
                         quantity.toIntOrNull() == null || quantity.toInt() <= 0 -> Toast.makeText(context, "Enter a valid quantity", Toast.LENGTH_SHORT).show()
-                        quantity.toInt() > selectedProduct!!.quantity -> Toast.makeText(context, "Only ${selectedProduct!!.quantity} in stock", Toast.LENGTH_SHORT).show()
+                        quantity.toInt() > selectedProduct!!.quantity -> Toast.makeText(context, "Only ${formatQty(selectedProduct!!.quantity)} in stock", Toast.LENGTH_SHORT).show()
                         else -> {
                             isLoading = true
                             val date = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())

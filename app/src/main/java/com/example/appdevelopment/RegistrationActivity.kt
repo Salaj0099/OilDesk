@@ -7,7 +7,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,6 +58,7 @@ fun RegistrationBody() {
     var visibility by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
+    val activity = context as android.app.Activity
 
     Column(
         modifier = Modifier
@@ -65,7 +69,20 @@ fun RegistrationBody() {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
 
-        Spacer(modifier = Modifier.height(60.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+
+        // back to the sign in screen
+        Row(modifier = Modifier.fillMaxWidth()) {
+            IconButton(onClick = { activity.finish() }) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back to Sign In",
+                    tint = TextWhite
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         Box(
             modifier = Modifier
@@ -272,6 +289,24 @@ fun RegistrationBody() {
                     )
                 }
             }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Row(horizontalArrangement = Arrangement.Center) {
+            Text(
+                text = "Already have an account? ",
+                style = TextStyle(color = SubText, fontSize = 14.sp)
+            )
+            Text(
+                text = "Sign in",
+                modifier = Modifier.clickable { activity.finish() },
+                style = TextStyle(
+                    color = OrangeAccent,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.W700
+                )
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))

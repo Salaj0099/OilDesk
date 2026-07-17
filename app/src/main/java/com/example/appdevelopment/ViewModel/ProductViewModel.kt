@@ -39,6 +39,10 @@ class ProductViewModel(val repo: ProductRepo) : ViewModel() {
         repo.updateRate(id, rate, callback)
     }
 
+    fun addStock(id: String, amount: Int, callback: (Boolean, String) -> Unit) {
+        repo.addStock(id, amount, callback)
+    }
+
     fun getProductByID(id: String) {
         repo.getProductByID(id) { success, _, product ->
             _product.value = if (success) product else null
